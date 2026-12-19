@@ -1,6 +1,6 @@
 # Can a site keep operating when its WAN fails?
 
-**Decision requested** — Fund a two-worker trial of Containerlab with FRRouting as the first execution backend. Compare it with Mininet and CORE before committing to a platform. Keep the customer model, partitioning and acceptance tests in Go so the same evidence can be collected across engines.
+**Decision requested** — Run a two-worker trial of Containerlab with FRRouting as the first execution backend. Compare it with Mininet and CORE before committing to a platform. Keep the customer model, partitioning and acceptance tests in Go so the same evidence can be collected across engines.
 
 ## Start with one customer outcome
 
@@ -25,3 +25,7 @@ Provision disposable Linux workers from immutable manifests. Record image versio
 First compare each engine against a known reference on one host, then repeat across two hosts. Measure application success, local control continuity, isolation and recovery time before, during and after link loss. Repeat with a shared broker outage. Reject a candidate for a material mismatch. Agree timing tolerances from reference measurements before scoring. An unobserved outcome stays unknown.
 
 Among qualifying engines, weight usable capacity 35%, repeatability 25%, CI turnaround 20% and operating cost 20%. Increase active sites until fidelity degrades or a resource budget is reached. Report the last verified size and unresolved gaps. A million modeled assets makes no promise about simultaneous live execution.
+
+## Evidence so far
+
+A disconnected Ubuntu guest delivered a packet over the primary link, then the backup during link loss, then the primary after restoration. This establishes the expected route sequence for the three trials. It leaves convergence time, application continuity and segmentation unverified. Separately, a synthetic million-device model retained all 1,749,993 relationships across four logical workers. Neither result establishes an engine winner.

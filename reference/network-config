@@ -1,0 +1,7 @@
+version: 2
+ethernets:
+  offline:
+    match:
+      macaddress: "52:54:00:12:34:56"
+    addresses: [192.0.2.1/32]
+    link-local: []

@@ -1,1 +1,1 @@
-[{"id":"lab","title":"Compare real-time network emulators","status":"blocked","plan":"plans/lab/plan.md","tests":["make check","make benchmark","make engines"],"notes":"Offline checks passed. Live comparison needs isolated Linux workers and emulator installations."}]
+[{"id":"lab","title":"Compare real-time network emulators","status":"blocked","plan":"plans/lab/plan.md","tests":["make check","make benchmark","make reference","make engines"],"notes":"Offline checks passed. KVM reference passed. Containerlab, Mininet and CORE guest images are still needed."}]

@@ -1,0 +1,51 @@
+#!/bin/bash
+set -euo pipefail
+exec >/dev/ttyS0 2>&1
+trap 'poweroff' EXIT
+echo LAB-BEGIN
+ip netns add plant
+ip netns add service
+for site in service plant; do
+    ip -n "$site" link set lo up
+done
+target=192.0.2.100
+ip -n service addr add "$target/32" dev lo
+ip netns exec plant sysctl -w net.ipv4.conf.default.ignore_routes_with_linkdown=1 net.ipv4.conf.all.ignore_routes_with_linkdown=1
+for path in 1 2; do
+    ip link add "wan$path" netns plant type veth peer name "peer$path" netns service
+    ip -n plant addr add "10.0.$path.1/30" dev "wan$path"
+    ip -n service addr add "10.0.$path.2/30" dev "peer$path"
+    ip -n plant link set "wan$path" up
+    ip -n service link set "peer$path" up
+    ip -n plant route add "$target/32" via "10.0.$path.2" metric "$path"
+done
+# Require both the expected route and real packet delivery.
+validate_path() {
+    ip -n plant route get "$target" | tee /dev/ttyS0 | grep -F "dev wan$1 " >/dev/null
+    ip netns exec plant ping -n -c 1 -W 2 "$target"
+    echo "LAB-PASS $2"
+}
+# Subscribe before changing carrier so the route check follows the kernel event.
+change_carrier() {
+    ip netns exec plant python3 - "$1" <<'PY'
+import socket, subprocess, sys
+with socket.socket(socket.AF_NETLINK, socket.SOCK_RAW, socket.NETLINK_ROUTE) as events:
+    events.bind((0, 1))  # RTMGRP_LINK
+    events.settimeout(5)
+    subprocess.run(["ip", "-n", "service", "link", "set", "peer1", sys.argv[1]], check=True)
+    if b"wan1\x00" not in events.recv(65536):
+        raise RuntimeError("unexpected link event")
+PY
+}
+# Always restore the peer before the disposable VM powers off.
+restore_primary() {
+    change_carrier up
+}
+validate_path 1 baseline
+trap 'restore_primary || { echo LAB-RESTORE-FAILED; poweroff; exit 1; }; poweroff' EXIT
+change_carrier down
+validate_path 2 outage
+trap poweroff EXIT
+restore_primary
+validate_path 1 recovery
+echo LAB-END
