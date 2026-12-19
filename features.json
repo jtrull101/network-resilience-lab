@@ -23,6 +23,6 @@
       "make check",
       "make mutation"
     ],
-    "notes": "Eight trials passed. Sustained overload and mutation coverage outside production Go remain open."
+    "notes": "Opaque WAN by default, explicit MPLS by evidence. Model interchange, overload and non-Go mutation coverage remain open."
   }
 ]

@@ -26,3 +26,26 @@ These thresholds describe synthetic circuits. They do not certify physical line 
 ## Verification
 
 [Method and measurements](method.md) cover one eight-guest matrix. Unit, integration, positive, negative, chaos and short load checks passed. Rate transfers exercised both shaped paths at capacity. Sustained overload and resource exhaustion remain unverified. Go mutation testing killed 80 of 80 generated mutants. Shell scripts and KVM test harness code have no mutation coverage. Keep broader qualification open.
+
+## WAN scope decision
+
+Use an opaque provider service by default. Expand a provider domain only where the scenario needs internal behavior and the input snapshot identifies that behavior. Preserve the same customer endpoints, shared dependencies, circuit identifiers and application checks across both models. A provider serving several sites retains one failure domain across workers. Two circuits alone do not establish physical diversity.
+
+| Evidence and question | Model | Permitted conclusion |
+|---|---|---|
+| Handoff measurements and a service recovery question | Opaque WAN with directional rates, delay, loss and carrier state | Observed service recovery under the specified impairment |
+| Known provider topology, routing policy and label distribution | Explicit MPLS for the relevant paths | Forwarding and convergence for the modeled paths |
+| Known VRFs and import and export policy | Add L3VPN to those paths | Isolation and reachability for the tested tenant pairs |
+| Internal behavior required but evidence missing | Keep the service boundary and mark the internal check unknown | Synthetic hypotheses only |
+
+Record the input snapshot, selected model per domain, selection reason, evidence source and missing facts before execution. Freeze the selection for replay. Never silently substitute a simpler test for a requested check. Engine qualification still requires both MPLS and bidirectional speed gates regardless of customer visibility.
+
+### Implementation sequence
+
+- [ ] Define one immutable service boundary and test default, mixed, contradictory and partial evidence.
+- [ ] Replay primary loss and restoration at identical handoffs with the same workload and shared dependencies in both modes.
+- [ ] Add dynamic LDP on a redundant transit topology. Observe label changes and labeled delivery during failure and restoration.
+- [ ] Add two VRFs with overlapping addresses. Verify allowed delivery and continuously probe prohibited cross-tenant paths.
+- [ ] Compare boundary observations against a held-out customer incident. Record discrepancies before expanding the model.
+
+The current fixed-label preflight and separate IPv4 failover trial remain independent. Neither proves dynamic MPLS recovery. The synthetic rates of 1 Gbps and 100 Mbps are fixture inputs only.
