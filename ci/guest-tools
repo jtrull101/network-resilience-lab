@@ -1,0 +1,24 @@
+#!/bin/bash
+# Install only inside the single-use workstation CI VM. The lab guests have no uplink.
+set -euo pipefail
+[[ ${GITHUB_ACTIONS:-} == true && $(systemd-detect-virt --vm) == kvm ]]
+if [[ ! -c /dev/kvm ]]; then
+    echo '::error::Nested KVM is unavailable in the workstation VM. Check CPU passthrough and the host nesting setting.'
+    exit 1
+fi
+# Resolve the entire tool set from the same immutable signed Ubuntu snapshot as the runner.
+snapshot=https://snapshot.ubuntu.com/ubuntu/20261115T000000Z
+source_list="$RUNNER_TEMP/lab.list"
+for suite in noble noble-updates noble-security; do
+    echo "deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] $snapshot $suite main universe"
+done >"$source_list"
+apt=(sudo -n apt-get -o "Dir::Etc::sourcelist=$source_list" -o Dir::Etc::sourceparts=-)
+"${apt[@]}" update --error-on=any
+"${apt[@]}" install -y --no-install-recommends qemu-system-x86 xorriso libarchive-tools
+dpkg-query -W qemu-system-x86 xorriso libarchive-tools
+image=cloud-04e8f2461a16.img
+digest=04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94
+curl --fail --proto '=https' --proto-redir '=https' -L --max-time 300 \
+    -o "$RUNNER_TEMP/$image" https://cloud-images.ubuntu.com/releases/noble/release-20261017/ubuntu-24.04-server-cloudimg-amd64.img
+printf '%s  %s\n' "$digest" "$RUNNER_TEMP/$image" | sha256sum -c -
+sudo -n install -D -m 0444 "$RUNNER_TEMP/$image" "/var/lib/ci-vm/images/$image"

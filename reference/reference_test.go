@@ -48,7 +48,7 @@ func runGuest(t *testing.T, name string, wire *os.File, pairs int) {
 }
 
 // executeTrial provisions an immutable guest and checks all required observations.
-func executeTrial(t *testing.T, name string, wire *os.File, pairs int, protocol string, plan *wanPlan) {
+func executeTrial(t *testing.T, name string, wire *os.File, pairs int, protocol string, plan *wanPlan) trialSummary {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), deadline)
 	defer cancel()
@@ -170,6 +170,7 @@ func executeTrial(t *testing.T, name string, wire *os.File, pairs int, protocol 
 		t.Fatal(err)
 	}
 	t.Logf("RESULT %s", encoded)
+	return summary
 }
 
 // readAsset reads the payload captured when the test binary was built.

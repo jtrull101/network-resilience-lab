@@ -14,6 +14,17 @@
     "notes": "Synthetic endpoint comparison passed locally. No claim of customer or vendor fidelity."
   },
   {
+    "id": "live-comparison",
+    "title": "Compare three live engines in CI",
+    "status": "in_progress",
+    "plan": "plans/live-comparison/plan.md",
+    "tests": [
+      "make ci",
+      "make compare"
+    ],
+    "notes": "Keep software forwarding and density results separate from modeled scale."
+  },
+  {
     "id": "routing",
     "title": "Measure OSPF and BGP convergence with FRRouting",
     "status": "in_progress",

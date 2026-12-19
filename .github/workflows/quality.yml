@@ -15,3 +15,17 @@ jobs:
         with:
           persist-credentials: false
       - run: make ci
+
+  live:
+    name: Live engine comparison
+    runs-on: [self-hosted, workstation]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify nested KVM and prepare the pinned Ubuntu image
+        run: bash ci/guest-tools
+      - name: Run live routing and density trials
+        run: |
+          sudo -n -u "$(id -un)" -g kvm GITHUB_STEP_SUMMARY="$GITHUB_STEP_SUMMARY" bash ci/tools compare
