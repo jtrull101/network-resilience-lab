@@ -22,7 +22,7 @@
       "make ci",
       "make compare"
     ],
-    "notes": "Keep software forwarding and density results separate from modeled scale."
+    "notes": "14 live CI cases passed in run 50524149192. Shell and test-harness mutation coverage remains open."
   },
   {
     "id": "routing",
