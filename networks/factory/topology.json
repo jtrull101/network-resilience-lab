@@ -3,7 +3,7 @@
   "links": [
     {"id":"uplink", "from":"controller", "to":"north", "mbps":1000},
     {"id":"north-core", "from":"north", "to":"broker", "mbps":1000},
-    {"id":"standby", "from":"south", "to":"controller", "mbps":100},
+    {"id":"standby", "from":"south", "to":"controller", "mbps":500},
     {"id":"south-core", "from":"broker", "to":"south", "mbps":1000}
   ]
 }
