@@ -16,7 +16,7 @@
   {
     "id": "live-comparison",
     "title": "Compare three live engines in CI",
-    "status": "in_progress",
+    "status": "blocked",
     "plan": "plans/live-comparison/plan.md",
     "tests": [
       "make ci",
@@ -38,5 +38,17 @@
       "make mutation"
     ],
     "notes": "Four WAN replays passed. Dynamic LDP, VRF isolation, overload and non-Go mutation coverage remain open."
+  },
+  {
+    "id": "topology-replay",
+    "title": "Rebuild and compare declarative network revisions",
+    "status": "in_progress",
+    "plan": "plans/topology-replay/plan.md",
+    "tests": [
+      "make check",
+      "make mutation",
+      "make replay"
+    ],
+    "notes": "One telemetry dependency, static paths and an explicit link fault."
   }
 ]
