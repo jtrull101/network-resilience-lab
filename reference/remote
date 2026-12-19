@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+exec </dev/ttyS1 >/dev/ttyS1 2>&1
+stty -echo
+trap poweroff EXIT
+interface=$(ip -o link | awk '/52:54:00:00:00:02/{sub(/:$/, "", $2);print $2}')
+ip link set "$interface" up
+ip address add 198.18.0.2/30 dev "$interface"
+ip address add 192.0.2.100/32 dev lo
+ip route add 10.0.0.0/16 via 198.18.0.1
+echo REMOTE-READY
+read -r command
+test "$command" = finish
+echo REMOTE-END

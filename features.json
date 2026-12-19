@@ -1,1 +1,16 @@
-[{"id":"lab","title":"Compare real-time network emulators","status":"in_progress","plan":"plans/lab/plan.md","tests":["make check","make benchmark","make reference","make engines"],"notes":"Offline checks passed. KVM reference passed. Preparing pinned guest engines for isolated comparison."}]
+[
+  {
+    "id": "lab",
+    "title": "Compare real-time network emulators",
+    "status": "done",
+    "plan": "plans/lab/plan.md",
+    "tests": [
+      "make ci",
+      "make reference",
+      "make engines",
+      "make density",
+      "make split"
+    ],
+    "notes": "Synthetic endpoint comparison passed locally. No claim of customer or vendor fidelity."
+  }
+]

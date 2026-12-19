@@ -3,7 +3,7 @@ topology:
   defaults:
     kind: linux
     image: lab-endpoint:1
-    cmd: /bin/sleep infinity
+    cmd: /bin/cat /endpoint-stop
   nodes:
     plant: {}
     service: {}

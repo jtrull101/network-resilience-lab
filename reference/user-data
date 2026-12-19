@@ -1,19 +1,30 @@
 #!/bin/bash
 set -euo pipefail
-exec >/dev/ttyS0 2>&1
+exec >/dev/ttyS1 2>&1
 trap 'poweroff' EXIT
 echo LAB-BEGIN
 mount -o ro /dev/sr0 /mnt
-engine=$(cat /mnt/engine)
+read -r engine pairs </mnt/engine
+case "$pairs" in 1|5|50) ;; *) exit 2 ;; esac
 echo "engine=$engine"
+grep '^MemAvailable:' /proc/meminfo
 start=$EPOCHREALTIME
-bash /mnt/provision "$engine"
+bash /mnt/provision "$engine" "$pairs"
 echo "prepared=$EPOCHREALTIME start=$start"
 for site in service plant; do
     ip -n "$site" link set lo up
 done
 target=192.0.2.100
-ip -n service addr add "$target/32" dev lo
+if [[ -f /mnt/split ]]; then
+    interface=$(ip -o link | awk '/52:54:00:00:00:01/{sub(/:$/, "", $2);print $2}')
+    ip link set "$interface" netns service
+    ip -n service link set "$interface" up
+    ip -n service addr add 198.18.0.1/30 dev "$interface"
+    ip -n service route add "$target/32" via 198.18.0.2
+    ip netns exec service sysctl -w net.ipv4.ip_forward=1
+else
+    ip -n service addr add "$target/32" dev lo
+fi
 # A synthetic management address must remain prohibited in all three phases.
 restricted=192.0.2.101
 ip -n service addr add "$restricted/32" dev lo
@@ -29,14 +40,16 @@ for path in 1 2; do
     ip -n service link set "peer$path" up
     ip -n plant route add "$target/32" via "10.0.$path.2" metric "$path"
 done
+bash /mnt/density "$engine" "$pairs"
 # Require both the expected route and real packet delivery.
 validate_path() {
-    ip -n plant route get "$target" | tee /dev/ttyS0 | grep -F "dev wan$1 " >/dev/null
-    ip netns exec plant ping -n -c 1 -W 2 "$target"
+    ip -n plant route get "$target" | tee /dev/ttyS1 | grep -F "dev wan$1 " >/dev/null
+    bash /mnt/load
     ip -n plant route show type prohibit | grep -F "prohibit $restricted"
-    if ip -n plant route get "$restricted"; then
+    if rejection=$(LC_ALL=C ip -n plant route get "$restricted" 2>&1); then
         exit 1
     fi
+    grep -F "Permission denied" <<<"$rejection"
     echo "LAB-PASS $2"
 }
 # Subscribe before changing carrier so the route check follows the kernel event.

@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+project=$PWD
+tools=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/lab-tools.XXXXXXXX")
+cd "$tools"
+# Check the published digest before extracting any tool in the ephemeral workspace.
+install_archive() {
+    local digest=$1 url=$2 archive
+    archive=${url##*/}
+    if [[ ! -f $archive ]]; then
+        curl --proto '=https' --proto-redir '=https' --fail --location --max-time 180 --output "$archive.part" "$url"
+        printf '%s  %s\n' "$digest" "$archive.part" | sha256sum -c -
+        mv "$archive.part" "$archive"
+    fi
+    printf '%s  %s\n' "$digest" "$archive" | sha256sum -c -
+    tar xf "$archive"
+}
+install_archive 174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91 https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
+install_archive 9b7fe6a6bf6334b98decf8d86b11415ea7889afdabdd1959fdce23af2a9ebcea https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-linux-amd64.tar.gz
+install_archive 8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198 https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz
+install_archive 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+export PATH="$PWD/go/bin:$PWD/golangci-lint-2.15.0-linux-amd64:$PWD/shellcheck-v0.11.0:$PWD:$PATH"
+cd "$project"
+make check mutation benchmark

@@ -1,31 +1,29 @@
-# Can a site keep operating when its WAN fails?
+# Will the factory keep running when its WAN fails?
 
-**Decision requested** — Run a two-worker trial of Containerlab with FRRouting as the first execution backend. Compare it with Mininet and CORE before committing to a platform. Keep the customer model, partitioning and acceptance tests in Go so the same evidence can be collected across engines.
+**Recommendation.** Build a real-time Linux lab with Containerlab for routing and service images, lightweight namespaces for repeated endpoints, and a Go controller that owns placement and pass criteria. Start with one production incident the customer understands. Approve a broader rollout only after reproducing it.
 
-## Start with one customer outcome
+## Define the outcome before building the replica
 
-A factory loses its primary WAN connection. Local control must continue, telemetry must recover over the approved secondary path, and enterprise clients must remain isolated from controller management. Restoring the link must restore normal routing without a manual restart. A routing table alone cannot tell us whether the factory kept operating.
+When a factory loses its primary WAN, local control must continue. Telemetry must resume over an approved path within the customer's recovery budget. Management access must remain restricted throughout failover and restoration. An independent check must confirm that the fault happened. A missed check leaves the result unknown.
 
-## Represent the whole network and run the relevant parts
+## Keep shared dependencies intact
 
-Accept a versioned inventory of devices, policies, links and dependencies from the discovery team. Preserve uncertainty and shared failure domains. If two factories depend on one broker, keep one broker in the model. Giving each site its own healthy copy would hide a correlated outage.
+Take a versioned model from the discovery team. Preserve each known link, policy and failure domain, including uncertainty. If two plants share a broker, instantiate it once. Creating a healthy copy at each site would hide a correlated outage.
 
-Target a million modeled assets. Start with site boundaries, keep latency-sensitive control loops together and record every relationship crossing workers. Run real software for the active services and routing paths. Represent distant sites through validated boundary behavior. Expand the active region when a substitution changes the outcome. Mark unsupported behavior and missing evidence as unknown. Avoid mandatory per-device licensing.
+Partition by site and dependency. Keep control loops together. Run real software on the paths under test and model distant systems at their boundaries. Compare those boundaries with customer observations. Expand the active region where results disagree. Report unsupported behavior and missing evidence alongside verified and failed requirements.
 
-Provision disposable Linux workers from immutable manifests. Record image versions, inputs, placement and timing. Separate lab traffic from production. Run small regression cases in CI and schedule larger distributed trials on dedicated capacity.
+## Choose the execution layer by workload
 
-## Choose by evidence
-
-| Candidate | Reason to trial | Risk to measure |
+| Option | Role | Trade-off |
 |---|---|---|
-| Containerlab with FRRouting | Run routing software and services from versioned images | Provisioning cost and cross-host integration |
-| Mininet with Open vSwitch | Evaluate lightweight endpoint populations | Host contention distorting recovery times |
-| CORE | Evaluate distributed emulation across Linux workers | Setup complexity and placement overhead |
+| Containerlab | Reproducible routing and service images | Image startup and memory limit density. |
+| Mininet | Large populations of simple endpoints | Namespaces share a kernel and require a separate service model. |
+| CORE | Alternative when richer emulation is needed | Adopt if its distributed controls justify maintaining another integration. |
 
-First compare each engine against a known reference on one host, then repeat across two hosts. Measure application success, local control continuity, isolation and recovery time before, during and after link loss. Repeat with a shared broker outage. Reject a candidate for a material mismatch. Agree timing tolerances from reference measurements before scoring. An unobserved outcome stays unknown.
+Start with open implementations. Require separate evidence for proprietary behavior. Avoid mandatory per-device fees.
 
-Among qualifying engines, weight usable capacity 35%, repeatability 25%, CI turnaround 20% and operating cost 20%. Increase active sites until fidelity degrades or a resource budget is reached. Report the last verified size and unresolved gaps. A million modeled assets makes no promise about simultaneous live execution.
+## Make each audit reproducible
 
-## Evidence so far
+Run isolated, disposable workers from immutable inputs. Keep lab traffic off customer networks. Run focused regressions in CI and schedule larger trials on dedicated workers. Preserve versions, placement, fault timing, packet observations and application outcomes for replay.
 
-A disconnected Ubuntu guest delivered a packet over the primary link, then the backup during link loss, then the primary after restoration. This establishes the expected route sequence for the three trials. It leaves convergence time, application continuity and segmentation unverified. Separately, a synthetic million-device model retained all 1,749,993 relationships across four logical workers. Neither result establishes an engine winner.
+Target a million modeled assets. Size active capacity by the largest trial that still agrees with a trusted reference. Reject material behavioral differences before comparing cost or speed. The first pilot should replay the known failure, verify the correction and turn it into a regression test.

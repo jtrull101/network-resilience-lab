@@ -1,0 +1,236 @@
+{
+  "model": [
+    {
+      "Devices": 100,
+      "Links": 168,
+      "CrossWorker": 72,
+      "Workers": 4,
+      "BuildAndCountMicros": 2
+    },
+    {
+      "Devices": 1000,
+      "Links": 1743,
+      "CrossWorker": 747,
+      "Workers": 4,
+      "BuildAndCountMicros": 6
+    },
+    {
+      "Devices": 10000,
+      "Links": 17493,
+      "CrossWorker": 7497,
+      "Workers": 4,
+      "BuildAndCountMicros": 66
+    },
+    {
+      "Devices": 100000,
+      "Links": 174993,
+      "CrossWorker": 74997,
+      "Workers": 4,
+      "BuildAndCountMicros": 2267
+    },
+    {
+      "Devices": 1000000,
+      "Links": 1749993,
+      "CrossWorker": 749997,
+      "Workers": 4,
+      "BuildAndCountMicros": 14354
+    }
+  ],
+  "trials": [
+    {
+      "Engine": "reference",
+      "Endpoints": 2,
+      "Split": true,
+      "SetupSeconds": 0.08988499641418457,
+      "AvailableKiBBefore": 1159540,
+      "AvailableKiBAfter": 1164852,
+      "MaxRTTMillis": [
+        0.833,
+        0.515,
+        1.094
+      ]
+    },
+    {
+      "Engine": "core",
+      "Endpoints": 2,
+      "Split": true,
+      "SetupSeconds": 0.09725213050842285,
+      "AvailableKiBBefore": 1167036,
+      "AvailableKiBAfter": 1167744,
+      "MaxRTTMillis": [
+        0.633,
+        3.649,
+        1.31
+      ]
+    },
+    {
+      "Engine": "mininet",
+      "Endpoints": 2,
+      "Split": true,
+      "SetupSeconds": 0.07823395729064941,
+      "AvailableKiBBefore": 1163840,
+      "AvailableKiBAfter": 1164580,
+      "MaxRTTMillis": [
+        6.307,
+        2.966,
+        5.757
+      ]
+    },
+    {
+      "Engine": "containerlab",
+      "Endpoints": 2,
+      "Split": true,
+      "SetupSeconds": 7.521923065185547,
+      "AvailableKiBBefore": 1174248,
+      "AvailableKiBAfter": 1069192,
+      "MaxRTTMillis": [
+        2.169,
+        0.56,
+        1.462
+      ]
+    },
+    {
+      "Engine": "mininet",
+      "Endpoints": 2,
+      "Split": false,
+      "SetupSeconds": 0.09239697456359863,
+      "AvailableKiBBefore": 1184980,
+      "AvailableKiBAfter": 1184360,
+      "MaxRTTMillis": [
+        0.384,
+        0.149,
+        0.151
+      ]
+    },
+    {
+      "Engine": "containerlab",
+      "Endpoints": 2,
+      "Split": false,
+      "SetupSeconds": 6.899709939956665,
+      "AvailableKiBBefore": 1161640,
+      "AvailableKiBAfter": 1081552,
+      "MaxRTTMillis": [
+        0.134,
+        0.153,
+        0.092
+      ]
+    },
+    {
+      "Engine": "core",
+      "Endpoints": 2,
+      "Split": false,
+      "SetupSeconds": 0.08047604560852051,
+      "AvailableKiBBefore": 1142056,
+      "AvailableKiBAfter": 1140700,
+      "MaxRTTMillis": [
+        0.835,
+        0.158,
+        1.688
+      ]
+    },
+    {
+      "Engine": "mininet",
+      "Endpoints": 10,
+      "Split": false,
+      "SetupSeconds": 0.14112401008605957,
+      "AvailableKiBBefore": 1146324,
+      "AvailableKiBAfter": 1141108,
+      "MaxRTTMillis": [
+        0.145,
+        0.146,
+        0.152
+      ]
+    },
+    {
+      "Engine": "core",
+      "Endpoints": 100,
+      "Split": false,
+      "SetupSeconds": 0.9009850025177002,
+      "AvailableKiBBefore": 1167904,
+      "AvailableKiBAfter": 1126360,
+      "MaxRTTMillis": [
+        0.07,
+        0.11,
+        1.912
+      ]
+    },
+    {
+      "Engine": "containerlab",
+      "Endpoints": 10,
+      "Split": false,
+      "SetupSeconds": 9.317178010940552,
+      "AvailableKiBBefore": 1178664,
+      "AvailableKiBAfter": 1028308,
+      "MaxRTTMillis": [
+        0.943,
+        0.17,
+        0.127
+      ]
+    },
+    {
+      "Engine": "containerlab",
+      "Endpoints": 100,
+      "Split": false,
+      "SetupSeconds": 23.896387815475464,
+      "AvailableKiBBefore": 1160948,
+      "AvailableKiBAfter": 542496,
+      "MaxRTTMillis": [
+        0.139,
+        0.725,
+        0.196
+      ]
+    },
+    {
+      "Engine": "mininet",
+      "Endpoints": 100,
+      "Split": false,
+      "SetupSeconds": 0.7321820259094238,
+      "AvailableKiBBefore": 1168444,
+      "AvailableKiBAfter": 1163136,
+      "MaxRTTMillis": [
+        0.67,
+        0.082,
+        0.075
+      ]
+    },
+    {
+      "Engine": "core",
+      "Endpoints": 10,
+      "Split": false,
+      "SetupSeconds": 0.11681699752807617,
+      "AvailableKiBBefore": 1176632,
+      "AvailableKiBAfter": 1176828,
+      "MaxRTTMillis": [
+        0.669,
+        0.068,
+        0.074
+      ]
+    },
+    {
+      "Engine": "reference",
+      "Endpoints": 2,
+      "Split": false,
+      "SetupSeconds": 0.0438079833984375,
+      "AvailableKiBBefore": 1135780,
+      "AvailableKiBAfter": 1135780,
+      "MaxRTTMillis": [
+        0.126,
+        0.696,
+        0.123
+      ]
+    },
+    {
+      "Engine": "reference",
+      "Endpoints": 2,
+      "Split": false,
+      "SetupSeconds": 0.03906083106994629,
+      "AvailableKiBBefore": 1163764,
+      "AvailableKiBAfter": 1163144,
+      "MaxRTTMillis": [
+        0.056,
+        0.077,
+        0.108
+      ]
+    }
+  ]
+}

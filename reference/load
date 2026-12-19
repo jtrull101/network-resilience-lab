@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+# This fixed, synthetic path lives entirely inside the isolated lab.
+samples=100
+interval=0.02
+budget_ms=100
+report=$(ip netns exec plant ping -n -q -c "$samples" -i "$interval" -W 1 192.0.2.100)
+printf '%s\n' "$report"
+awk -v expected="$samples" -v budget="$budget_ms" '
+/packets transmitted/ { delivered = ($1 == expected && $4 == expected) }
+/^rtt / { split($4, times, "/"); bounded = (times[3] > 0 && times[3] < budget) }
+END { exit !(delivered && bounded) }' <<<"$report"

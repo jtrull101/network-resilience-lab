@@ -17,13 +17,14 @@ const (
 	shared
 )
 const (
-	gateway = iota
+	_ = iota // A site starts at its gateway.
 	controller
 	sensor
 	workstation
 	siteSize
 )
 const workers = 4
+const linksPerSite = 7
 
 type edge struct{ from, to int }
 type graph struct {
@@ -37,18 +38,28 @@ type report struct {
 
 // build places complete sites together and keeps shared services globally unique.
 func build(size, count int) (graph, error) {
-	if size < shared+siteSize || (size-shared)%siteSize != 0 || count < 1 || count > size {
-		return graph{}, errors.New("expected complete sites and valid worker count")
+	if size <= shared || count < 1 || count > size {
+		return graph{}, errors.New("expected sites and valid worker count")
 	}
-	g := graph{make([]int, size), make([]edge, 0, (size-shared)/siteSize*7)}
+	nodes := size - shared
+	if nodes%siteSize != 0 {
+		return graph{}, errors.New("partial site")
+	}
+	sites := nodes / siteSize
+	g := graph{make([]int, size), make([]edge, 0, sites*linksPerSite)}
 	for i := range shared {
 		g.placement[i] = i % count
 	}
-	for base := shared; base < size; base += siteSize {
-		for j := range siteSize {
-			g.placement[base+j] = ((base - shared) / siteSize) % count
+	for site := range sites {
+		gateway := shared + site*siteSize
+		for offset := range siteSize {
+			g.placement[gateway+offset] = site % count
 		}
-		g.links = append(g.links, edge{base + gateway, primary}, edge{base + gateway, backup}, edge{base + controller, base + gateway}, edge{base + sensor, base + controller}, edge{base + workstation, base + gateway}, edge{base + workstation, dns}, edge{base + controller, broker})
+		g.links = append(g.links,
+			edge{gateway, primary}, edge{gateway, backup},
+			edge{gateway + controller, gateway}, edge{gateway + sensor, gateway + controller},
+			edge{gateway + workstation, gateway}, edge{gateway + workstation, dns},
+			edge{gateway + controller, broker})
 	}
 	return g, nil
 }

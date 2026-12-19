@@ -1,6 +1,10 @@
 package main
 
 import (
+	"bytes"
+	"encoding/json"
+	"os"
+	"os/exec"
 	"slices"
 	"testing"
 )
@@ -22,7 +26,7 @@ func TestPlacement(t *testing.T) {
 				t.Fatal(err)
 			}
 			g, err := build(tc.n, workers)
-			if err != nil || !slices.Equal(ref.links, g.links) {
+			if cap(g.links) != len(g.links) || err != nil || !slices.Equal(ref.links, g.links) {
 				t.Fatal("changed links", err)
 			}
 			r, err := measure(tc.n)
@@ -54,4 +58,59 @@ func TestInvalid(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestReferenceSites checks physical placement, exact dependencies and allocation bounds.
+func TestReferenceSites(t *testing.T) {
+	t.Parallel()
+	g, err := build(12, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []edge{{4, 0}, {4, 1}, {5, 4}, {6, 5}, {7, 4}, {7, 2}, {5, 3}, {8, 0}, {8, 1}, {9, 8}, {10, 9}, {11, 8}, {11, 2}, {9, 3}}
+	if !slices.Equal(g.links, want) || cap(g.links) != len(want) {
+		t.Fatalf("links=%v capacity=%d", g.links, cap(g.links))
+	}
+	if !slices.Equal(g.placement, []int{0, 1, 2, 0, 0, 0, 0, 0, 1, 1, 1, 1}) {
+		t.Fatal(g.placement)
+	}
+}
+
+// TestBoundaries distinguishes a full worker allocation from a topology without sites.
+func TestBoundaries(t *testing.T) {
+	t.Parallel()
+	if _, err := build(8, 8); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := measure(shared); err == nil {
+		t.Fatal("missing site accepted")
+	}
+}
+
+// TestBenchmarkCLI verifies every emitted size through a separate process.
+func TestBenchmarkCLI(t *testing.T) {
+	t.Parallel()
+	if os.Getenv("LAB_CLI_TEST") == "child" {
+		main()
+		return
+	}
+	cmd := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^TestBenchmarkCLI$")
+	cmd.Env = append(os.Environ(), "LAB_CLI_TEST=child")
+	data, err := cmd.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	for _, n := range []int{100, 1000, 10000, 100000, 1000000} {
+		var r report
+		if err := decoder.Decode(&r); err != nil || r.Devices != n {
+			t.Fatalf("%v %v", r, err)
+		}
+	}
+}
+
+// TestBenchmarkExit checks that the default benchmark returns normally under the test runner.
+func TestBenchmarkExit(t *testing.T) {
+	t.Parallel()
+	main()
 }

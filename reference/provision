@@ -1,10 +1,16 @@
 #!/bin/bash
 set -euo pipefail
+trap 'echo "provisioning failed on line $LINENO" >&2' ERR
 cd /run
+sites=(plant service)
+pairs=$2
+for ((n=1; n<pairs; n++)); do
+    sites+=("left$n" "right$n")
+done
 case "$1" in
     mininet)
         install /mnt/mnexec /usr/local/bin/
-        for site in plant service; do
+        for site in "${sites[@]}"; do
             # Hold the namespace until iproute2 has pinned it, then release its creator.
             coproc ENDPOINT { mnexec -n sh -c 'echo $$; read -r release'; }
             helper=$ENDPOINT_PID
@@ -17,7 +23,7 @@ case "$1" in
     core)
         dpkg-deb -x /mnt/libev*.deb /
         dpkg-deb -x /mnt/core*.deb /opt/core-node
-        for site in plant service; do
+        for site in "${sites[@]}"; do
             pid=$(/opt/core-node/usr/bin/vnoded -v -c "/run/$site" -l "/run/$site.log" -p "/run/$site.pid")
             ip netns attach "$site" "$pid"
         done
@@ -25,15 +31,24 @@ case "$1" in
     containerlab)
         tar xzf /mnt/docker*.tgz -C /usr/local/bin --strip-components=1
         tar xzf /mnt/containerlab*.tar.gz -C /usr/local/bin containerlab
-        systemd-run --unit=lab-docker --property=Type=notify --property=TimeoutStartSec=30 /usr/local/bin/dockerd
+        systemd-run --unit=lab-docker --property=Type=notify --property=TimeoutStartSec=30 /usr/local/bin/dockerd --init --init-path=/usr/local/bin/docker-init
         # Construct a local endpoint from the verified guest instead of pulling an image.
-        tar -C / -chf - bin/sleep lib/x86_64-linux-gnu/libc.so.6 lib64/ld-linux-x86-64.so.2 | docker import - lab-endpoint:1
-        cp /mnt/lab.clab.yml .
+        # Block on a private FIFO until runtime shutdown signals the endpoint.
+        mkfifo /endpoint-stop
+        tar -C / -chf - bin/cat endpoint-stop lib/x86_64-linux-gnu/libc.so.6 lib64/ld-linux-x86-64.so.2 | docker import - lab-endpoint:1
+        awk -v pairs="$pairs" '
+            /^  links:/ {
+                for(i=1;i<pairs;i++) printf "    left%d: {}\n    right%d: {}\n",i,i
+            }
+            {print}
+            END {
+                for(i=1;i<pairs;i++) printf "    - endpoints: [\"left%d:data\", \"right%d:data\"]\n",i,i
+            }' /mnt/lab.clab.yml >lab.clab.yml
         containerlab deploy -t lab.clab.yml
-        for site in plant service; do
-            pid=$(docker inspect --format '{{.State.Pid}}' "clab-isolated-$site")
-            ip netns attach "$site" "$pid"
-        done
+        docker inspect --format '{{.Name}} {{.State.Pid}}' "${sites[@]/#/clab-isolated-}" > endpoints
+        while read -r name pid; do
+            ip netns attach "${name#/clab-isolated-}" "$pid"
+        done < endpoints
         ;;
     reference)
         ip netns add plant

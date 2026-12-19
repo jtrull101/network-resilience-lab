@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+# Each pair gets its own point-to-point subnet. Keep the failover pair resident.
+engine=$1
+pairs=$2
+for ((n=1; n<pairs; n++)); do
+    a="left$n"
+    b="right$n"
+    if [[ $engine != containerlab ]]; then
+        ip link add data netns "$a" type veth peer name data netns "$b"
+    fi
+    ip -n "$a" addr add "198.19.$n.1/30" dev data
+    ip -n "$b" addr add "198.19.$n.2/30" dev data
+    ip -n "$a" link set data up
+    ip -n "$b" link set data up
+done
+echo "connected=$EPOCHREALTIME"
+for ((n=1; n<pairs; n++)); do
+    ip netns exec "left$n" ping -n -q -c 1 -W 2 "198.19.$n.2"
+done
+echo "pairs=$pairs validated=$EPOCHREALTIME"
+grep '^MemAvailable:' /proc/meminfo
