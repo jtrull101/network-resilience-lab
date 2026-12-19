@@ -1,0 +1,5 @@
+1b16ee53ddb9a34a3751a77517643bda2286fc31be123209e84884d0697107b0 https://codeload.github.com/mininet/mininet/tar.gz/refs/tags/2.3.0 mininet-2.3.0.tar.gz
+1ae0f42acaa6f4c8e47b3d3c90187cb857d3906e581d421886e28ab497d24a45 https://github.com/coreemu/core/releases/download/release-9.2.1/core_9.2.1_amd64.deb core_9.2.1_amd64.deb
+1b35aebfabf4f1dba891c9cc0b7352e8402dac4efef1e34a41359ce5bd68aacf https://deb.debian.org/debian/pool/main/libe/libev/libev4_4.33-1_amd64.deb libev4_4.33-1_amd64.deb
+061642059fa7f2ed9b2f04a327a951cff4249585cf04b2661c2a6539197c9962 https://download.docker.com/linux/static/stable/x86_64/docker-29.10.1.tgz docker-29.10.1.tgz
+1ee43b8fd5979d8baa205e267480d69177f7461b2d1bf512df144800c08cfe2c https://github.com/srl-labs/containerlab/releases/download/v0.83.0/containerlab_0.83.0_linux_amd64.tar.gz containerlab_0.83.0_linux_amd64.tar.gz

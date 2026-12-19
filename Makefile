@@ -8,7 +8,7 @@ fmt:
 # Verify formatting and static analysis.
 lint:
 	test -z "$$(gofmt -l *.go reference/*.go)"
-	shellcheck reference/user-data
+	shellcheck reference/user-data reference/prepare reference/provision
 	go vet -tags kvm ./...
 	golangci-lint run --build-tags kvm
 # Scan working files for credentials.
@@ -17,11 +17,13 @@ security:
 # Measure graph construction and edge accounting.
 benchmark:
 	go run .
-# Check local executable availability before attempting live trials.
-engines:
-	@failed=0; for tool in containerlab mn core-daemon; do command -v $$tool || { echo "Missing $$tool"; failed=1; }; done; exit $$failed
-.PHONY: reference
-# Run a disconnected Linux failover trial on a KVM host.
+# Download and verify the pinned guest payload.
+.PHONY: prepare reference
+prepare:
+	bash reference/prepare
+# Run a single trial for each engine without connecting the guests to the host.
+engines: prepare
+	go test -tags kvm -count=1 -run TestEngines -v ./reference
+# Exercise the reference twice in fresh guests.
 reference:
-	shellcheck reference/user-data
-	go test -tags kvm -count=2 -v ./reference
+	go test -tags kvm -count=2 -run TestReference -v ./reference

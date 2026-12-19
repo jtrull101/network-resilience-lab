@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+mkdir -p .cache/engines
+cd .cache/engines
+while read -r digest url file; do
+    if [[ ! -f $file ]]; then
+        curl --proto '=https' --proto-redir '=https' --fail --location --max-time 180 --output "$file.part" "$url"
+        printf '%s  %s\n' "$digest" "$file.part" | sha256sum -c -
+        mv "$file.part" "$file"
+    fi
+    printf '%s  %s\n' "$digest" "$file" | sha256sum -c -
+done <../../reference/packages
+tar xOf mininet-2.3.0.tar.gz mininet-2.3.0/mnexec.c >mnexec.c
+gcc -Werror -static -O2 -DVERSION='"2.3.0"' -o mnexec mnexec.c

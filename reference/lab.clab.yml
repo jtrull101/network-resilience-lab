@@ -1,0 +1,12 @@
+name: isolated
+topology:
+  defaults:
+    kind: linux
+    image: lab-endpoint:1
+    cmd: /bin/sleep infinity
+  nodes:
+    plant: {}
+    service: {}
+  links:
+    - endpoints: ["plant:wan1", "service:peer1"]
+    - endpoints: ["plant:wan2", "service:peer2"]

@@ -1,0 +1,43 @@
+#!/bin/bash
+set -euo pipefail
+cd /run
+case "$1" in
+    mininet)
+        install /mnt/mnexec /usr/local/bin/
+        for site in plant service; do
+            # Hold the namespace until iproute2 has pinned it, then release its creator.
+            coproc ENDPOINT { mnexec -n sh -c 'echo $$; read -r release'; }
+            helper=$ENDPOINT_PID
+            read -r pid <&"${ENDPOINT[0]}"
+            ip netns attach "$site" "$pid"
+            echo release >&"${ENDPOINT[1]}"
+            wait "$helper"
+        done
+        ;;
+    core)
+        dpkg-deb -x /mnt/libev*.deb /
+        dpkg-deb -x /mnt/core*.deb /opt/core-node
+        for site in plant service; do
+            pid=$(/opt/core-node/usr/bin/vnoded -v -c "/run/$site" -l "/run/$site.log" -p "/run/$site.pid")
+            ip netns attach "$site" "$pid"
+        done
+        ;;
+    containerlab)
+        tar xzf /mnt/docker*.tgz -C /usr/local/bin --strip-components=1
+        tar xzf /mnt/containerlab*.tar.gz -C /usr/local/bin containerlab
+        systemd-run --unit=lab-docker --property=Type=notify --property=TimeoutStartSec=30 /usr/local/bin/dockerd
+        # Construct a local endpoint from the verified guest instead of pulling an image.
+        tar -C / -chf - bin/sleep lib/x86_64-linux-gnu/libc.so.6 lib64/ld-linux-x86-64.so.2 | docker import - lab-endpoint:1
+        cp /mnt/lab.clab.yml .
+        containerlab deploy -t lab.clab.yml
+        for site in plant service; do
+            pid=$(docker inspect --format '{{.State.Pid}}' "clab-isolated-$site")
+            ip netns attach "$site" "$pid"
+        done
+        ;;
+    reference)
+        ip netns add plant
+        ip netns add service
+        ;;
+    *) exit 2 ;;
+esac

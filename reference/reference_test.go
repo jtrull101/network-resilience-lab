@@ -22,6 +22,20 @@ const (
 // TestReference requires ordered phase evidence because QEMU exits cleanly even on guest failure.
 func TestReference(t *testing.T) {
 	t.Parallel()
+	runGuest(t, "reference")
+}
+
+// TestEngines provisions each candidate from the offline cache.
+func TestEngines(t *testing.T) {
+	t.Parallel()
+	for _, name := range []string{"mininet", "core", "containerlab"} {
+		t.Run(name, func(t *testing.T) { t.Parallel(); runGuest(t, name) })
+	}
+}
+
+// runGuest boots a private overlay and requires explicit evidence from all phases.
+func runGuest(t *testing.T, name string) {
+	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), deadline)
 	defer cancel()
 	dir := t.TempDir()
@@ -35,7 +49,19 @@ func TestReference(t *testing.T) {
 		t.Fatal(err)
 	}
 	iso := filepath.Join(dir, "seed.iso")
-	if out, err := exec.CommandContext(ctx, "xorriso", "-as", "mkisofs", "-quiet", "-V", "cidata", "-J", "-r", "-o", iso, meta, "user-data", "network-config").CombinedOutput(); err != nil {
+	engine := filepath.Join(dir, "engine")
+	if err := os.WriteFile(engine, []byte(name+"\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	args := []string{"-as", "mkisofs", "-quiet", "-V", "cidata", "-J", "-r", "-o", iso, meta, engine, "user-data", "network-config", "provision", "lab.clab.yml"}
+	if name != "reference" {
+		for line := range bytes.Lines(mustPackages(t)) {
+			fields := bytes.Fields(line)
+			args = append(args, filepath.Join("../.cache/engines", string(fields[2])))
+		}
+		args = append(args, "../.cache/engines/mnexec")
+	}
+	if out, err := exec.CommandContext(ctx, "xorriso", args...).CombinedOutput(); err != nil {
 		t.Fatalf("%v %s", err, out)
 	}
 	vm := exec.CommandContext(ctx, "qemu-system-x86_64", "-enable-kvm", "-cpu", "host", "-m", "1536", "-netdev", "hubport,id=isolated,hubid=0", "-device", "virtio-net-pci,netdev=isolated,mac=52:54:00:12:34:56", "-display", "none", "-serial", "stdio", "-no-reboot", "-drive", "if=virtio,format=qcow2,snapshot=on,file="+image, "-cdrom", iso)
@@ -49,10 +75,17 @@ func TestReference(t *testing.T) {
 	}
 	evidence, _, _ := bytes.Cut(log, []byte("LAB-END"))
 	t.Log(string(evidence))
-	for _, phase := range []string{"baseline", "outage", "recovery"} {
-		_, log, ok = bytes.Cut(log, []byte("LAB-PASS "+phase))
-		if !ok {
-			t.Fatalf("missing phase %s", phase)
-		}
+	if !complete(string(out)) {
+		t.Fatal("incomplete or invalid evidence")
 	}
+}
+
+// mustPackages reads the pinned asset manifest.
+func mustPackages(t *testing.T) []byte {
+	t.Helper()
+	data, err := os.ReadFile("packages")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
 }
