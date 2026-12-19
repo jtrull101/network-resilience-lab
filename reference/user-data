@@ -38,9 +38,24 @@ for path in 1 2; do
     ip -n service addr add "10.0.$path.2/30" dev "peer$path"
     ip -n plant link set "wan$path" up
     ip -n service link set "peer$path" up
-    ip -n plant route add "$target/32" via "10.0.$path.2" metric "$path"
+    if [[ ! -f /mnt/protocol ]]; then
+        ip -n plant route add "$target/32" via "10.0.$path.2" metric "$path"
+    fi
 done
 bash /mnt/density "$engine" "$pairs"
+if [[ -f /mnt/protocol ]]; then
+    protocol=$(cat /mnt/protocol)
+    install /mnt/observer /usr/local/bin/observer
+    trap 'ip -n service link set peer1 up; journalctl --no-pager _COMM=zebra _COMM=mgmtd; if compgen -G "/run/frr/*/*.log" >/dev/null; then cat /run/frr/*/*.log; fi; poweroff' EXIT
+    bash /mnt/routing "$protocol"
+    ip netns exec plant /usr/local/bin/observer -test.run '^TestRouting$' -test.v
+    journalctl --sync
+    journalctl --no-pager _COMM=zebra _COMM=mgmtd
+    cat /run/frr/{plant,service}/"${protocol}d.log"
+    trap poweroff EXIT
+    echo LAB-END
+    exit 0
+fi
 # Require both the expected route and real packet delivery.
 validate_path() {
     ip -n plant route get "$target" | tee /dev/ttyS1 | grep -F "dev wan$1 " >/dev/null

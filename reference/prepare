@@ -9,6 +9,12 @@ while read -r digest url file; do
         mv "$file.part" "$file"
     fi
     printf '%s  %s\n' "$digest" "$file" | sha256sum -c -
-done <../../reference/packages
+done <"../../reference/${1:-packages}"
+if [[ ${1:-packages} == routing.packages ]]; then
+    modules=./lib/modules/6.8.0-147-generic/kernel/net/mpls/
+    bsdtar xOf modules.deb data.tar | tar -xf - "$modules"
+    tar -cf mpls.tar "$modules"
+    exit 0
+fi
 tar xOf mininet-2.3.0.tar.gz mininet-2.3.0/mnexec.c >mnexec.c
 gcc -Werror -static -O2 -DVERSION='"2.3.0"' -o mnexec mnexec.c

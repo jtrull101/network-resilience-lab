@@ -18,7 +18,7 @@ import (
 
 // Keep every guest in the matrix on the same version, even during concurrent edits.
 //
-//go:embed user-data remote network-config provision lab.clab.yml load density packages
+//go:embed user-data remote network-config provision lab.clab.yml load density packages routing routing.packages mpls
 var payload embed.FS
 
 const (
@@ -44,6 +44,12 @@ func TestEngines(t *testing.T) {
 // runGuest boots a private overlay and requires explicit evidence from all phases.
 func runGuest(t *testing.T, name string, wire *os.File, pairs int) {
 	t.Helper()
+	executeTrial(t, name, wire, pairs, "")
+}
+
+// executeTrial provisions an immutable guest and checks all required observations.
+func executeTrial(t *testing.T, name string, wire *os.File, pairs int, protocol string) {
+	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), deadline)
 	defer cancel()
 	dir := t.TempDir()
@@ -64,12 +70,36 @@ func runGuest(t *testing.T, name string, wire *os.File, pairs int) {
 	if wire != nil {
 		args = append(args, guestFile(t, dir, "split", nil))
 	}
-	if name != "reference" {
+	if protocol != "" {
+		executable, err := os.Executable()
+		if err != nil {
+			t.Fatal(err)
+		}
+		binary, err := os.ReadFile(executable)
+		if err != nil {
+			t.Fatal(err)
+		}
+		args = append(args, guestFile(t, dir, "observer", binary), guestFile(t, dir, "protocol", []byte(protocol)), guestFile(t, dir, "routing", readAsset(t, "routing")), guestFile(t, dir, "mpls", readAsset(t, "mpls")))
+		for line := range bytes.Lines(readAsset(t, "routing.packages")) {
+			file := string(bytes.Fields(line)[2])
+			if file == "modules.deb" {
+				file = "mpls.tar"
+			}
+			args = append(args, filepath.Join("../.cache/engines", file))
+		}
+	}
+	if name == "mininet" {
+		args = append(args, "../.cache/engines/mnexec")
+	} else if name != "reference" {
+		prefixes := map[string][]string{"core": {"core_", "libev4_"}, "containerlab": {"docker-", "containerlab_"}}
 		for line := range bytes.Lines(readAsset(t, "packages")) {
 			fields := bytes.Fields(line)
-			args = append(args, filepath.Join("../.cache/engines", string(fields[2])))
+			for _, prefix := range prefixes[name] {
+				if bytes.HasPrefix(fields[2], []byte(prefix)) {
+					args = append(args, filepath.Join("../.cache/engines", string(fields[2])))
+				}
+			}
 		}
-		args = append(args, "../.cache/engines/mnexec")
 	}
 	if out, err := exec.CommandContext(ctx, "xorriso", args...).CombinedOutput(); err != nil {
 		t.Fatalf("%v %s", err, out)
@@ -104,6 +134,19 @@ func runGuest(t *testing.T, name string, wire *os.File, pairs int) {
 		t.Fatal(err)
 	}
 	summary.Engine = name
+	if protocol != "" {
+		gates, err := admission(string(evidence))
+		if err != nil {
+			t.Fatal(err)
+		}
+		summary.Circuits = &gates
+		observed, err := changes(string(evidence), protocol)
+		if err != nil {
+			t.Fatal(err)
+		}
+		summary.Protocol = protocol
+		summary.Transitions = &observed
+	}
 	if summary.Endpoints != pairs*2 {
 		t.Fatal("incorrect endpoint count")
 	}

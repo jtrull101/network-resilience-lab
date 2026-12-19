@@ -1,0 +1,46 @@
+#!/bin/bash
+# A third isolated namespace terminates the swapped label. A plain IP bypass is prohibited.
+set -Eeuo pipefail
+trap 'echo "MPLS failure at $LINENO"; ip -n service -s -f mpls route; ip -n sink -s -f mpls route; ip netns exec service tc -s filter show dev "peer$path" ingress; ip netns exec sink tc -s filter show dev tail ingress' ERR
+ip netns add sink
+ip -n sink link set lo up
+ip link add transit netns service type veth peer name tail netns sink
+ip -n service addr add 10.1.0.1/30 dev transit
+ip -n sink addr add 10.1.0.2/30 dev tail
+ip -n service link set transit up
+ip -n sink link set tail up
+ip -n sink route add 10.0.0.0/16 via 10.1.0.1
+# Preserve reverse-path validation for replies while rejecting unlabelled requests at ingress.
+ip -n service route add 198.18.0.0/24 via 10.1.0.2
+ip netns exec service sysctl -w net.ipv4.ip_forward=1
+ip netns exec sink sysctl -w net.mpls.platform_labels=1024 net.mpls.conf.tail.input=1
+
+# Count only frames carrying the expected label on the receiving interface.
+counter() {
+    ip netns exec "$1" tc filter add dev "$2" ingress protocol mpls_uc pref "$3" flower mpls_label "$3" action pass
+}
+
+# Require all labeled probes on both sides of the transit router.
+verify_count() {
+    ip netns exec "$1" tc -s filter show dev "$2" ingress pref "$3" | tee /dev/ttyS1 | grep -E 'Sent [0-9]+ bytes 3 pkt \(dropped 0,'
+}
+
+ip netns exec sink tc qdisc add dev tail clsact
+for path in 1 2; do
+    incoming=$((100+path))
+    outgoing=$((200+path))
+    address=198.18.0.$path
+    ip netns exec service sysctl -w "net.mpls.conf.peer$path.input=1"
+    ip netns exec service tc qdisc add dev "peer$path" clsact
+    ip netns exec service tc filter add dev "peer$path" ingress protocol ip pref 10 flower dst_ip 198.18.0.0/24 action drop
+    counter service "peer$path" "$incoming"
+    counter sink tail "$outgoing"
+    ip -n plant route add "$address/32" encap mpls "$incoming" via "10.0.$path.2" dev "wan$path"
+    ip -n service -f mpls route add "$incoming" as "$outgoing" via inet 10.1.0.2 dev transit
+    ip -n sink -f mpls route add "$outgoing" dev lo
+    ip -n sink address add "$address/32" dev lo
+    ip netns exec plant ping -n -q -c 3 -i 0.02 -W 1 "$address" | tee /dev/ttyS1 | grep -F '3 received, 0% packet loss'
+    verify_count service "peer$path" "$incoming"
+    verify_count sink tail "$outgoing"
+    echo "LABEL wan$path $incoming $outgoing 3"
+done

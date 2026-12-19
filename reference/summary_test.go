@@ -9,6 +9,9 @@ import (
 
 // trialSummary captures a single run without treating available memory as process RSS.
 type trialSummary struct {
+	Circuits                              *[2]circuitResult `json:",omitempty"`
+	Protocol                              string            `json:",omitempty"`
+	Transitions                           *[2]observation   `json:",omitempty"`
 	Engine                                string
 	Endpoints                             int
 	Split                                 bool
@@ -22,6 +25,7 @@ func summarize(log string) (trialSummary, error) {
 	var result trialSummary
 	var started, connected float64
 	var memory, phase, preflight int
+	labelProbe := false
 	for line := range strings.Lines(log) {
 		line = strings.TrimSpace(line)
 		switch {
@@ -51,7 +55,14 @@ func summarize(log string) (trialSummary, error) {
 				return result, fmt.Errorf("unexpected pair count")
 			}
 			result.Endpoints = pairs * 2
+		case strings.HasPrefix(line, "PING 198.18.0."):
+			labelProbe = true
+		case strings.HasPrefix(line, "LABEL "):
+			labelProbe = false
 		case strings.HasPrefix(line, "rtt min/avg/max/mdev = "):
+			if labelProbe {
+				continue
+			}
 			if memory == 1 {
 				preflight++
 				continue
@@ -108,6 +119,18 @@ func TestPairProbes(t *testing.T) {
 	const preflight = "MemAvailable: 1000 kB\nprepared=2.6 start=2.5\nconnected=4.0\nrtt min/avg/max/mdev = 1/1/1/0 ms\npairs=2 validated=4.2\nMemAvailable: 900 kB\n"
 	const phase = "rtt min/avg/max/mdev = 0.1/0.2/0.4/0.05 ms\n"
 	got, err := summarize(preflight + strings.Repeat(phase, 3))
+	if err != nil || got.MaxRTTMillis != [3]float64{0.4, 0.4, 0.4} {
+		t.Fatal(got, err)
+	}
+}
+
+// TestMPLSPreflight prevents labeled probe RTTs from shifting the three steady measurements.
+func TestMPLSPreflight(t *testing.T) {
+	t.Parallel()
+	const setup = "MemAvailable: 1000 kB\nprepared=2.6 start=2.5\nconnected=4.0\npairs=1 validated=4.1\nMemAvailable: 900 kB\n"
+	const probe = "PING 198.18.0.1 (198.18.0.1) 56(84) bytes of data.\nrtt min/avg/max/mdev = 1/1/1/0 ms\nLABEL wan1 101 201 3\n"
+	const phase = "rtt min/avg/max/mdev = 0.1/0.2/0.4/0.05 ms\n"
+	got, err := summarize(setup + probe + strings.Repeat(phase, 3))
 	if err != nil || got.MaxRTTMillis != [3]float64{0.4, 0.4, 0.4} {
 		t.Fatal(got, err)
 	}

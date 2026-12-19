@@ -12,5 +12,17 @@
       "make split"
     ],
     "notes": "Synthetic endpoint comparison passed locally. No claim of customer or vendor fidelity."
+  },
+  {
+    "id": "routing",
+    "title": "Measure OSPF and BGP convergence with FRRouting",
+    "status": "in_progress",
+    "plan": "plans/routing/plan.md",
+    "tests": [
+      "make routing",
+      "make check",
+      "make mutation"
+    ],
+    "notes": "Eight trials passed. Sustained overload and mutation coverage outside production Go remain open."
   }
 ]

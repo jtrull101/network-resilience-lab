@@ -1,0 +1,108 @@
+#!/bin/bash
+# Run the same verified FRR binaries inside each backend's two network namespaces.
+set -euo pipefail
+protocol=$1
+for package in /mnt/lib*.deb /mnt/frr.deb; do
+    if [[ ! -f /var/lib/dpkg/info/$(basename "$package" .deb):amd64.list ]]; then
+        dpkg-deb -x "$package" /
+    fi
+done
+ldconfig
+# Load only the modules for the guest kernel from the signed Ubuntu package.
+kernel=$(uname -r)
+tar -C / -xf /mnt/mpls.tar "./lib/modules/$kernel/kernel/net/mpls/"
+depmod -a
+modprobe mpls_router
+modprobe mpls_iptunnel
+for site in plant service; do
+    ip netns exec "$site" sysctl -w net.mpls.platform_labels=1024
+done
+# Virtual Ethernet reports a logical speed. TBF controls the actual egress rate.
+for pair in plant:wan service:peer; do
+    site=${pair%:*}
+    prefix=${pair#*:}
+    for path in 1 2; do
+        speed=1000
+        if [[ $path == 2 ]]; then speed=100; fi
+        dev=$prefix$path
+        ip netns exec "$site" tc qdisc replace dev "$dev" root tbf rate "${speed}mbit" burst 256kb latency 50ms
+        ip netns exec "$site" ethtool "$dev"
+    done
+done
+LAB_CALIBRATE=1 ip netns exec plant /usr/local/bin/observer -test.run '^TestRouting$'
+bash /mnt/mpls
+groupadd -r frrvty
+useradd -r -U -G frrvty -s /usr/sbin/nologin frr
+install -d -m 0750 -o frr -g frr /var/lib/frr
+# Both mgmtd instances read the same empty startup defaults before per-site protocol configuration.
+for daemon in zebra ripd ripngd staticd mgmtd; do
+    install -D -m 0640 -o frr -g frr /dev/null "/etc/frr/$daemon.conf"
+done
+ip -n plant address add 192.0.2.1/32 dev lo
+
+# Prefer the first circuit in both directions and advertise only the test loopbacks.
+configure_node() {
+    local site=$1 prefix=$2 local_id=$3 peer_id=$4 address=$5
+    local root="/etc/frr/$site"
+    install -d -m 0750 -o frr -g frr "$root" "/run/frr/$site" "/var/lib/frr/$site"
+    install -m 0640 -o frr -g frr /dev/null "$root/vtysh.conf"
+    install -m 0640 -o frr -g frr /dev/null "$root/zebra.conf"
+    if [[ $protocol == ospf ]]; then
+        cat > "$root/ospfd.conf" <<CONF
+interface ${prefix}1
+ ip ospf network point-to-point
+ ip ospf cost 10
+ ip ospf hello-interval 1
+ ip ospf dead-interval 4
+!
+interface ${prefix}2
+ ip ospf network point-to-point
+ ip ospf cost 100
+ ip ospf hello-interval 1
+ ip ospf dead-interval 4
+!
+interface lo
+ ip ospf passive
+!
+router ospf
+ ospf router-id $address
+ network 10.0.1.0/30 area 0
+ network 10.0.2.0/30 area 0
+ network $address/32 area 0
+CONF
+    elif [[ $protocol == bgp ]]; then
+        cat > "$root/bgpd.conf" <<CONF
+router bgp 6500$local_id
+ bgp router-id $address
+ neighbor 10.0.1.$peer_id remote-as 6500$peer_id
+ neighbor 10.0.2.$peer_id remote-as 6500$peer_id
+ neighbor 10.0.1.$peer_id timers connect 1
+ neighbor 10.0.2.$peer_id timers connect 1
+ address-family ipv4 unicast
+  network $address/32
+  neighbor 10.0.1.$peer_id weight 200
+  neighbor 10.0.2.$peer_id weight 100
+  neighbor 10.0.1.$peer_id prefix-list LAB in
+  neighbor 10.0.1.$peer_id prefix-list LAB out
+  neighbor 10.0.2.$peer_id prefix-list LAB in
+  neighbor 10.0.2.$peer_id prefix-list LAB out
+ exit-address-family
+!
+ip prefix-list LAB seq 5 permit 192.0.2.1/32
+ip prefix-list LAB seq 10 permit 192.0.2.100/32
+CONF
+        # Give the plant sole responsibility for opening each TCP session.
+        if [[ $site == service ]]; then
+            sed -i "/address-family ipv4/i\ neighbor 10.0.1.$peer_id passive\n neighbor 10.0.2.$peer_id passive" "$root/bgpd.conf"
+        fi
+    else
+        exit 2
+    fi
+    sed -i "1i log file /run/frr/$site/${protocol}d.log informational" "$root/${protocol}d.conf"
+    chown frr:frr "$root"/*.conf
+    ip netns exec "$site" /usr/lib/frr/mgmtd -N "$site" -d --log syslog --log-level informational
+    ip netns exec "$site" /usr/lib/frr/zebra -N "$site" -d -f "$root/zebra.conf" --log syslog --log-level informational
+    ip netns exec "$site" "/usr/lib/frr/${protocol}d" -N "$site" -f "$root/${protocol}d.conf" &
+}
+configure_node service peer 2 1 192.0.2.100
+configure_node plant wan 1 2 192.0.2.1

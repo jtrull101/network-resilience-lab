@@ -10,7 +10,7 @@ fmt:
 # Verify formatting and static analysis.
 lint:
 	test -z "$$(gofmt -l *.go reference/*.go)"
-	shellcheck ci/tools reference/user-data reference/prepare reference/provision reference/load reference/remote reference/density
+	shellcheck reference/mpls reference/routing ci/tools reference/user-data reference/prepare reference/provision reference/load reference/remote reference/density
 	go vet -tags kvm ./...
 	golangci-lint run --build-tags kvm
 # Scan working files for credentials.
@@ -50,3 +50,13 @@ density: prepare
 # Verify the local endpoint image at both densities and across the VM boundary.
 containerlab: prepare
 	go test -parallel $(GUEST_PAIRS) -tags kvm -count=1 -run 'Test(Engines|Split|Density)/containerlab' -v ./reference
+.PHONY: routing routing-reference prepare-routing
+# Verify the FRR payload separately so static trials remain offline.
+prepare-routing: prepare
+	bash reference/prepare routing.packages
+# Require real label forwarding and bidirectional throughput before comparing candidates.
+routing-reference: prepare-routing
+	CGO_ENABLED=0 go test -parallel $(GUEST_PAIRS) -tags kvm -count=1 -run 'TestRouting/reference' -v ./reference
+# Run candidate trials only if both reference protocols pass.
+routing: routing-reference
+	CGO_ENABLED=0 go test -parallel $(GUEST_PAIRS) -tags kvm -count=1 -run 'TestRouting/(mininet|core|containerlab)' -v ./reference
