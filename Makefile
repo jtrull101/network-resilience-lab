@@ -81,3 +81,13 @@ wan-ci:  ## Run quality checks and live WAN replay with pinned tools.
 
 compare: prepare-routing  ## Run the full live matrix and publish measurements.
 	CGO_ENABLED=0 $(TRIAL) -timeout 15m -run '^TestLiveComparison$$' -v ./reference
+
+# Repeated feasibility trials
+.PHONY: profile
+
+profile: prepare  ## Measure CPU and peak RSS over three boots per size.
+	$(TRIAL) -timeout 45m -run '^TestProfile$$' -v ./reference
+
+.PHONY: telemetry
+telemetry: prepare-routing  ## Measure freshness during WAN failover under load.
+	CGO_ENABLED=0 $(TRIAL) -run '^TestTelemetry$$' -v ./reference

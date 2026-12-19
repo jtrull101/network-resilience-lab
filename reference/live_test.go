@@ -37,7 +37,7 @@ func runGroup(t *testing.T, rows []comparisonRow, reference bool) {
 		t.Run(row.name(), func(t *testing.T) {
 			t.Parallel()
 			row.started = true
-			result := executeTrial(t, row.engine, nil, row.pairs, row.protocol, nil)
+			result := executeTrial(t, row.engine, nil, row.pairs, trialOptions{protocol: row.protocol, telemetry: row.protocol == "ospf"})
 			if !t.Failed() {
 				row.result = &result
 			}

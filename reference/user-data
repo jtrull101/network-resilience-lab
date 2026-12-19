@@ -5,7 +5,7 @@ trap 'poweroff' EXIT
 echo LAB-BEGIN
 mount -o ro /dev/sr0 /mnt
 read -r engine pairs </mnt/engine
-case "$pairs" in 1|5|50) ;; *) exit 2 ;; esac
+case "$pairs" in 1|5|25|50|75) ;; *) exit 2 ;; esac
 echo "engine=$engine"
 grep '^MemAvailable:' /proc/meminfo
 start=$EPOCHREALTIME

@@ -18,6 +18,9 @@ for site in plant service; do
     ip netns exec "$site" sysctl -w net.mpls.platform_labels=1024
 done
 # Virtual Ethernet reports a logical speed. TBF controls the actual egress rate.
+# Give each shaper the same scheduling headroom across link rates.
+burst_ms=20
+bytes_per_mbit_ms=125
 for pair in plant:wan service:peer; do
     site=${pair%:*}
     prefix=${pair#*:}
@@ -25,7 +28,8 @@ for pair in plant:wan service:peer; do
         speed=1000
         if [[ $path == 2 ]]; then speed=100; fi
         dev=$prefix$path
-        ip netns exec "$site" tc qdisc replace dev "$dev" root tbf rate "${speed}mbit" burst 256kb latency 50ms
+        burst_bytes=$((speed * burst_ms * bytes_per_mbit_ms))
+        ip netns exec "$site" tc qdisc replace dev "$dev" root tbf rate "${speed}mbit" burst "$burst_bytes" latency 50ms
         ip netns exec "$site" ethtool "$dev"
     done
 done

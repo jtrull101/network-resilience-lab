@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strconv"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -44,11 +45,18 @@ func TestEngines(t *testing.T) {
 // runGuest boots a private overlay and requires explicit evidence from all phases.
 func runGuest(t *testing.T, name string, wire *os.File, pairs int) {
 	t.Helper()
-	executeTrial(t, name, wire, pairs, "", nil)
+	executeTrial(t, name, wire, pairs, trialOptions{})
+}
+
+type trialOptions struct {
+	protocol  string
+	plan      *wanPlan
+	telemetry bool
 }
 
 // executeTrial provisions an immutable guest and checks all required observations.
-func executeTrial(t *testing.T, name string, wire *os.File, pairs int, protocol string, plan *wanPlan) trialSummary {
+func executeTrial(t *testing.T, name string, wire *os.File, pairs int, options trialOptions) trialSummary {
+	protocol, plan := options.protocol, options.plan
 	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), deadline)
 	defer cancel()
@@ -66,6 +74,9 @@ func executeTrial(t *testing.T, name string, wire *os.File, pairs int, protocol 
 	args := []string{"-as", "mkisofs", "-quiet", "-V", "cidata", "-J", "-r", "-o", iso, meta, engine}
 	for _, file := range []string{"user-data", "network-config", "provision", "lab.clab.yml", "load", "density"} {
 		args = append(args, guestFile(t, dir, file, readAsset(t, file)))
+	}
+	if options.telemetry {
+		args = append(args, guestFile(t, dir, "telemetry", nil))
 	}
 	if wire != nil {
 		args = append(args, guestFile(t, dir, "split", nil))
@@ -139,7 +150,20 @@ func executeTrial(t *testing.T, name string, wire *os.File, pairs int, protocol 
 	if err != nil {
 		t.Fatal(err)
 	}
+	if options.telemetry {
+		value, err := readTelemetry(string(evidence))
+		if err != nil {
+			t.Fatal(err)
+		}
+		summary.Telemetry = &value
+	}
 	summary.Engine = name
+	summary.HostCPUMillis = (vm.ProcessState.UserTime() + vm.ProcessState.SystemTime()).Milliseconds()
+	usage, ok := vm.ProcessState.SysUsage().(*syscall.Rusage)
+	if !ok || usage.Maxrss <= 0 || summary.HostCPUMillis <= 0 {
+		t.Fatal("missing QEMU resource usage")
+	}
+	summary.PeakRSSKiB = usage.Maxrss
 	if protocol != "" || plan != nil {
 		gates, err := admission(string(evidence))
 		if err != nil {
