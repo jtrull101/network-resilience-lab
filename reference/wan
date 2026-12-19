@@ -1,0 +1,52 @@
+#!/bin/bash
+set -euo pipefail
+read -r primary_model backup_model </mnt/models
+# Reuse the qualified label table and keep the same sink in every mode.
+setup_wan() {
+    local target=$1
+    ip -n service address del "$target/32" dev lo
+    ip -n sink address add "$target/32" dev lo
+    ip -n service route add "$target/32" via 10.1.0.2
+    for path in 1 2; do
+        model=$primary_model
+        if [[ $path == 2 ]]; then model=$backup_model; fi
+        encapsulation=()
+        case "$model" in
+            mpls)
+                encapsulation=(encap mpls "$((100+path))")
+                action=drop
+                ;;
+            opaque) action=pass ;;
+            *) exit 2 ;;
+        esac
+        ip netns exec service tc filter add dev "peer$path" ingress protocol ip pref 20 flower dst_ip "$target/32" action "$action"
+        ip -n plant route add "$target/32" "${encapsulation[@]}" via "10.0.$path.2" dev "wan$path" metric "$path"
+    done
+}
+
+# Counters include three preflight packets per fixed label.
+check_count() {
+    local site=$1 device=$2 priority=$3 packets=$4
+    ip netns exec "$site" tc -s filter show dev "$device" ingress pref "$priority" |
+        tee /dev/ttyS1 | grep -E "Sent [0-9]+ bytes $packets pkt \\(dropped 0,"
+}
+
+# Check both the handoff and swapped label independently of route selection.
+verify_wan() {
+    local path=$1 phase=$2 model=$primary_model packets=100
+    if [[ $path == 2 ]]; then model=$backup_model; fi
+    if [[ $phase == recovery ]]; then packets=200; fi
+    if [[ $model == mpls ]]; then
+        check_count service "peer$path" "$((100+path))" "$((packets+3))"
+        check_count sink tail "$((200+path))" "$((packets+3))"
+    else
+        check_count service "peer$path" 20 "$packets"
+    fi
+    echo "WAN $phase wan$path $model"
+}
+
+case "$1" in
+    setup) setup_wan "$2" ;;
+    verify) verify_wan "$2" "$3" ;;
+    *) exit 2 ;;
+esac

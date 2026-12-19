@@ -10,7 +10,7 @@ fmt:
 # Verify formatting and static analysis.
 lint:
 	test -z "$$(gofmt -l *.go reference/*.go)"
-	shellcheck reference/mpls reference/routing ci/tools reference/user-data reference/prepare reference/provision reference/load reference/remote reference/density
+	shellcheck reference/wan reference/mpls reference/routing ci/tools reference/user-data reference/prepare reference/provision reference/load reference/remote reference/density
 	go vet -tags kvm ./...
 	golangci-lint run --build-tags kvm
 # Scan working files for credentials.
@@ -60,3 +60,11 @@ routing-reference: prepare-routing
 # Run candidate trials only if both reference protocols pass.
 routing: routing-reference
 	CGO_ENABLED=0 go test -parallel $(GUEST_PAIRS) -tags kvm -count=1 -run 'TestRouting/(mininet|core|containerlab)' -v ./reference
+
+.PHONY: wan wan-ci
+# Replay all WAN combinations on the pinned, isolated KVM reference.
+wan: prepare-routing
+	CGO_ENABLED=0 go test -parallel $(GUEST_PAIRS) -tags kvm -count=1 -run '^TestWANReplay$$' -v ./reference
+# Use the pinned CI tools for both offline checks and live WAN trials.
+wan-ci:
+	bash ci/tools wan

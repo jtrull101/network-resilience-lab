@@ -1,0 +1,240 @@
+engine=reference
+MemAvailable:    1162108 kB
+prepared=1797697630.806305 start=1797697630.787654
+net.ipv4.conf.default.ignore_routes_with_linkdown = 1
+net.ipv4.conf.all.ignore_routes_with_linkdown = 1
+connected=1797697630.919491
+pairs=1 validated=1797697630.919584
+MemAvailable:    1161700 kB
+net.mpls.platform_labels = 1024
+net.mpls.platform_labels = 1024
+Settings for wan1:
+Supported ports: [  ]
+Supported link modes:   Not reported
+Supported pause frame use: No
+Supports auto-negotiation: No
+Supported FEC modes: Not reported
+Advertised link modes:  Not reported
+Advertised pause frame use: No
+Advertised auto-negotiation: No
+Advertised FEC modes: Not reported
+Speed: 10000Mb/s
+Duplex: Full
+Auto-negotiation: off
+Port: Twisted Pair
+PHYAD: 0
+Transceiver: internal
+MDI-X: Unknown
+Link detected: yes
+Settings for wan2:
+Supported ports: [  ]
+Supported link modes:   Not reported
+Supported pause frame use: No
+Supports auto-negotiation: No
+Supported FEC modes: Not reported
+Advertised link modes:  Not reported
+Advertised pause frame use: No
+Advertised auto-negotiation: No
+Advertised FEC modes: Not reported
+Speed: 10000Mb/s
+Duplex: Full
+Auto-negotiation: off
+Port: Twisted Pair
+PHYAD: 0
+Transceiver: internal
+MDI-X: Unknown
+Link detected: yes
+Settings for peer1:
+Supported ports: [  ]
+Supported link modes:   Not reported
+Supported pause frame use: No
+Supports auto-negotiation: No
+Supported FEC modes: Not reported
+Advertised link modes:  Not reported
+Advertised pause frame use: No
+Advertised auto-negotiation: No
+Advertised FEC modes: Not reported
+Speed: 10000Mb/s
+Duplex: Full
+Auto-negotiation: off
+Port: Twisted Pair
+PHYAD: 0
+Transceiver: internal
+MDI-X: Unknown
+Link detected: yes
+Settings for peer2:
+Supported ports: [  ]
+Supported link modes:   Not reported
+Supported pause frame use: No
+Supports auto-negotiation: No
+Supported FEC modes: Not reported
+Advertised link modes:  Not reported
+Advertised pause frame use: No
+Advertised auto-negotiation: No
+Advertised FEC modes: Not reported
+Speed: 10000Mb/s
+Duplex: Full
+Auto-negotiation: off
+Port: Twisted Pair
+PHYAD: 0
+Transceiver: internal
+MDI-X: Unknown
+Link detected: yes
+RATE wan1 957.836708 958.140505
+RATE wan2 97.073383 97.075664
+PASS
+net.ipv4.ip_forward = 1
+net.mpls.platform_labels = 1024
+net.mpls.conf.tail.input = 1
+net.mpls.conf.peer1.input = 1
+PING 198.18.0.1 (198.18.0.1) 56(84) bytes of data.
+--- 198.18.0.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 42ms
+rtt min/avg/max/mdev = 0.058/0.068/0.082/0.010 ms
+3 packets transmitted, 3 received, 0% packet loss, time 42ms
+filter protocol mpls_uc flower chain 0
+Sent 264 bytes 3 pkt (dropped 0, overlimits 0 requeues 0)
+filter protocol mpls_uc flower chain 0 handle 0x1
+eth_type 8847
+mpls_label 101
+not_in_hw
+action order 1: gact action pass
+random type none pass val 0
+index 2 ref 1 bind 1 installed 0 sec firstused 0 sec
+Action statistics:
+Sent 264 bytes 3 pkt (dropped 0, overlimits 0 requeues 0)
+backlog 0b 0p requeues 0
+filter protocol mpls_uc flower chain 0
+filter protocol mpls_uc flower chain 0 handle 0x1
+eth_type 8847
+mpls_label 201
+not_in_hw
+action order 1: gact action pass
+random type none pass val 0
+index 1 ref 1 bind 1 installed 0 sec used 0 sec firstused 0 sec
+Action statistics:
+Sent 264 bytes 3 pkt (dropped 0, overlimits 0 requeues 0)
+backlog 0b 0p requeues 0
+Sent 264 bytes 3 pkt (dropped 0, overlimits 0 requeues 0)
+LABEL wan1 101 201 3
+net.mpls.conf.peer2.input = 1
+PING 198.18.0.2 (198.18.0.2) 56(84) bytes of data.
+--- 198.18.0.2 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 42ms
+rtt min/avg/max/mdev = 0.055/0.068/0.080/0.010 ms
+3 packets transmitted, 3 received, 0% packet loss, time 42ms
+filter protocol mpls_uc flower chain 0
+filter protocol mpls_uc flower chain 0 handle 0x1
+eth_type 8847
+mpls_label 102
+not_in_hw
+action order 1: gact action pass
+random type none pass val 0
+index 4 ref 1 bind 1 installed 0 sec firstused 0 sec
+Action statistics:
+Sent 264 bytes 3 pkt (dropped 0, overlimits 0 requeues 0)
+backlog 0b 0p requeues 0
+Sent 264 bytes 3 pkt (dropped 0, overlimits 0 requeues 0)
+filter protocol mpls_uc flower chain 0
+filter protocol mpls_uc flower chain 0 handle 0x1
+eth_type 8847
+mpls_label 202
+not_in_hw
+action order 1: gact action pass
+random type none pass val 0
+index 2 ref 1 bind 1 installed 0 sec used 0 sec firstused 0 sec
+Action statistics:
+Sent 264 bytes 3 pkt (dropped 0, overlimits 0 requeues 0)
+backlog 0b 0p requeues 0
+Sent 264 bytes 3 pkt (dropped 0, overlimits 0 requeues 0)
+LABEL wan2 102 202 3
+192.0.2.100  encap mpls  101 via 10.0.1.2 dev wan1 src 10.0.1.1 uid 0
+cache
+PING 192.0.2.100 (192.0.2.100) 56(84) bytes of data.
+--- 192.0.2.100 ping statistics ---
+100 packets transmitted, 100 received, 0% packet loss, time 2079ms
+rtt min/avg/max/mdev = 0.020/0.072/0.162/0.019 ms
+prohibit 192.0.2.101
+RTNETLINK answers: Permission denied
+filter protocol mpls_uc flower chain 0
+filter protocol mpls_uc flower chain 0 handle 0x1
+eth_type 8847
+mpls_label 101
+not_in_hw
+action order 1: gact action pass
+random type none pass val 0
+index 2 ref 1 bind 1 installed 2 sec used 0 sec firstused 2 sec
+Action statistics:
+Sent 9064 bytes 103 pkt (dropped 0, overlimits 0 requeues 0)
+backlog 0b 0p requeues 0
+Sent 9064 bytes 103 pkt (dropped 0, overlimits 0 requeues 0)
+filter protocol mpls_uc flower chain 0
+filter protocol mpls_uc flower chain 0 handle 0x1
+eth_type 8847
+mpls_label 201
+not_in_hw
+action order 1: gact action pass
+random type none pass val 0
+index 1 ref 1 bind 1 installed 2 sec used 0 sec firstused 2 sec
+Action statistics:
+Sent 9064 bytes 103 pkt (dropped 0, overlimits 0 requeues 0)
+backlog 0b 0p requeues 0
+Sent 9064 bytes 103 pkt (dropped 0, overlimits 0 requeues 0)
+WAN baseline wan1 mpls
+LAB-PASS baseline
+192.0.2.100 via 10.0.2.2 dev wan2 src 10.0.2.1 uid 0
+cache
+PING 192.0.2.100 (192.0.2.100) 56(84) bytes of data.
+--- 192.0.2.100 ping statistics ---
+100 packets transmitted, 100 received, 0% packet loss, time 2079ms
+rtt min/avg/max/mdev = 0.009/0.057/0.086/0.019 ms
+prohibit 192.0.2.101
+RTNETLINK answers: Permission denied
+filter protocol ip flower chain 0
+filter protocol ip flower chain 0 handle 0x1
+eth_type ipv4
+dst_ip 192.0.2.100
+not_in_hw
+action order 1: gact action pass
+random type none pass val 0
+index 6 ref 1 bind 1 installed 4 sec used 0 sec firstused 2 sec
+Action statistics:
+Sent 8400 bytes 100 pkt (dropped 0, overlimits 0 requeues 0)
+backlog 0b 0p requeues 0
+Sent 8400 bytes 100 pkt (dropped 0, overlimits 0 requeues 0)
+WAN outage wan2 opaque
+LAB-PASS outage
+192.0.2.100  encap mpls  101 via 10.0.1.2 dev wan1 src 10.0.1.1 uid 0
+cache
+PING 192.0.2.100 (192.0.2.100) 56(84) bytes of data.
+--- 192.0.2.100 ping statistics ---
+100 packets transmitted, 100 received, 0% packet loss, time 2079ms
+rtt min/avg/max/mdev = 0.031/0.073/0.155/0.014 ms
+prohibit 192.0.2.101
+RTNETLINK answers: Permission denied
+filter protocol mpls_uc flower chain 0
+filter protocol mpls_uc flower chain 0 handle 0x1
+eth_type 8847
+mpls_label 101
+not_in_hw
+action order 1: gact action pass
+random type none pass val 0
+index 2 ref 1 bind 1 installed 6 sec used 0 sec firstused 6 sec
+Action statistics:
+Sent 17864 bytes 203 pkt (dropped 0, overlimits 0 requeues 0)
+backlog 0b 0p requeues 0
+Sent 17864 bytes 203 pkt (dropped 0, overlimits 0 requeues 0)
+filter protocol mpls_uc flower chain 0
+filter protocol mpls_uc flower chain 0 handle 0x1
+eth_type 8847
+mpls_label 201
+not_in_hw
+action order 1: gact action pass
+random type none pass val 0
+index 1 ref 1 bind 1 installed 6 sec used 0 sec firstused 6 sec
+Action statistics:
+Sent 17864 bytes 203 pkt (dropped 0, overlimits 0 requeues 0)
+backlog 0b 0p requeues 0
+Sent 17864 bytes 203 pkt (dropped 0, overlimits 0 requeues 0)
+WAN recovery wan1 mpls
+LAB-PASS recovery

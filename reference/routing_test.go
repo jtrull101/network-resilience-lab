@@ -41,7 +41,7 @@ func TestRouting(t *testing.T) {
 	}
 	for _, engine := range []string{"reference", "mininet", "core", "containerlab"} {
 		for _, protocol := range []string{"ospf", "bgp"} {
-			t.Run(engine+"/"+protocol, func(t *testing.T) { t.Parallel(); executeTrial(t, engine, nil, 1, protocol) })
+			t.Run(engine+"/"+protocol, func(t *testing.T) { t.Parallel(); executeTrial(t, engine, nil, 1, protocol, nil) })
 		}
 	}
 }
@@ -145,5 +145,21 @@ func checkPeers(t *testing.T, protocol string) {
 	}
 	if protocol == "bgp" && strings.Count(output, "valid, external") != 2 {
 		t.Fatal("expected two valid external routes")
+	}
+}
+
+// TestWANReplay changes only the carrier representation across identical reference guests.
+func TestWANReplay(t *testing.T) {
+	t.Parallel()
+	for _, tc := range wanCases() {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			plan, err := compileWAN(wanSnapshot, tc.primary, tc.backup)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Logf("PLAN %+v", plan)
+			executeTrial(t, "reference", nil, 1, "", &plan)
+		})
 	}
 }

@@ -9,6 +9,7 @@ import (
 
 // trialSummary captures a single run without treating available memory as process RSS.
 type trialSummary struct {
+	WAN                                   *wanPlan          `json:",omitempty"`
 	Circuits                              *[2]circuitResult `json:",omitempty"`
 	Protocol                              string            `json:",omitempty"`
 	Transitions                           *[2]observation   `json:",omitempty"`

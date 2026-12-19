@@ -42,10 +42,27 @@ Record the input snapshot, selected model per domain, selection reason, evidence
 
 ### Implementation sequence
 
-- [ ] Define one immutable service boundary and test default, mixed, contradictory and partial evidence.
-- [ ] Replay primary loss and restoration at identical handoffs with the same workload and shared dependencies in both modes.
+- [x] Define one immutable service boundary and test default, mixed, contradictory and partial evidence.
+- [x] Replay primary loss and restoration at identical handoffs with the same workload and shared dependencies in both modes.
 - [ ] Add dynamic LDP on a redundant transit topology. Observe label changes and labeled delivery during failure and restoration.
 - [ ] Add two VRFs with overlapping addresses. Verify allowed delivery and continuously probe prohibited cross-tenant paths.
 - [ ] Compare boundary observations against a held-out customer incident. Record discrepancies before expanding the model.
 
 The current fixed-label preflight and separate IPv4 failover trial remain independent. Neither proves dynamic MPLS recovery. The synthetic rates of 1 Gbps and 100 Mbps are fixture inputs only.
+
+### WAN replay validation
+
+- [x] Compile immutable per-circuit decisions from a synthetic snapshot. Reject contradictory evidence and block unknown internal claims.
+- [x] Use the common Linux reference, shaped paths, sink and carrier trigger to compare opaque, mixed and fixed-label delivery. Require packet counters and deny management.
+- [x] Add an opt-in CI target for runners with the pinned KVM guest. Keep offline tests in ordinary CI.
+
+| Category | WAN scenario |
+|---|---|
+| Unit | Selection reasons and missing evidence |
+| Integration | Actual KVM handoffs and sink counters |
+| Positive | Both modes and mixed forwarding |
+| Negative | Conflicts, unsupported and incomplete evidence, wrong path |
+| Stress | Above one million decisions |
+| Chaos | Carrier loss and restoration |
+| Load | Three bounded 100-packet bursts per guest |
+| Mutation | Production Go selectors and evidence checks |

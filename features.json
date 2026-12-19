@@ -20,9 +20,10 @@
     "plan": "plans/routing/plan.md",
     "tests": [
       "make routing",
+      "make wan-ci",
       "make check",
       "make mutation"
     ],
-    "notes": "Opaque WAN by default, explicit MPLS by evidence. Model interchange, overload and non-Go mutation coverage remain open."
+    "notes": "Four WAN replays passed. Dynamic LDP, VRF isolation, overload and non-Go mutation coverage remain open."
   }
 ]

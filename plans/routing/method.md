@@ -57,3 +57,28 @@ All 32 goodput measurements passed. Across the eight guests the primary delivere
 The plant initiates eBGP sessions and the service accepts them passively. The resulting observations support using the same acceptance tests across backends. A single observation per combination cannot rank engine performance. The [trial records](results.json) include unrounded rates and transition times. Earlier trials with logging failures or guest timeouts were discarded. All final guests kept the original 120-second limit and concurrency of two.
 
 Containerlab reports that its latest-version lookup failed in the disconnected guest. The runtime comes from a pinned local archive. Zebra's unsupported settings query remains visible. Neither diagnostic is evidence of physical link equivalence. The million-device exercise only builds and counts a synthetic graph. This experiment ran two FRR routers per guest.
+
+## WAN model replay
+
+The synthetic snapshot `synthetic-dual-wan-v1` contains two handoffs with independent model choices. The default uses ordinary IP forwarding at the service boundary. A request for fixed-label forwarding needs topology, policy and label bindings. The selector records the inputs, decision and reason per circuit. Conflicts, missing evidence for a requested internal check, unsupported intent or a blank snapshot block the run. The evidence flags describe a built-in fixture. There is no customer discovery import yet.
+
+| Primary | Backup | Baseline, outage, recovery maximum RTT in ms |
+|---|---|---|
+| Opaque | Opaque | 0.102, 0.141, 0.128 |
+| Fixed labels | Fixed labels | 0.095, 0.253, 0.201 |
+| Fixed labels | Opaque | 0.162, 0.086, 0.155 |
+| Opaque | Fixed labels | 0.083, 0.095, 0.130 |
+
+The four reference guests in the recorded run used the same sink at `192.0.2.100`. Each passed bidirectional rate and MPLS qualification before the replay. The carrier trigger removes and restores the primary peer. Kernel route preference selects the remaining circuit. Each phase requires a denied management lookup and all 100 ICMP replies with maximum RTT under 100 ms. The opaque handoff counts plain IP packets. A labeled handoff blocks plain IP to the sink and counts both incoming and swapped labels. Label counters include the three preflight requests. The recovery phase adds another 100 packets to the primary counters. Replies use IP.
+
+These observations cover steady delivery on either side of carrier changes. They provide no bound on packet loss during the change. This replay uses static routes and labels. The independent FRR trials measure IPv4 convergence. Neither tests LDP or VRF isolation.
+
+### CI validation
+
+| Target | Environment | Expected evidence |
+|---|---|---|
+| `make ci` | Linux amd64 with make, curl, tar and access to the pinned downloads and vulnerability database | Quality checks, recorded WAN tests under the race detector, mutation gates and graph benchmark |
+| `make wan-ci` | Linux KVM workstation with the pinned image, xorriso, bsdtar, GNU tar, gcc and static libc | All ordinary checks followed by four new disconnected reference guests, two at a time |
+| `make wan` | Same KVM prerequisites with the project Go toolchain available | Live WAN suite alone, one PLAN and one RESULT per successful case |
+
+The Quality workflow runs `make ci` on pull requests, main pushes and manual dispatch. Its runner needs the self-hosted and workstation labels. Manual dispatch requires the workflow on the remote default branch. The four files under `reference/testdata/wan` are guest evidence from the first successful matrix, stripped of test-runner indentation and blank lines. The recorded test checks phase order, route, counters, management denial, RTT, rates and labels. It never starts a new VM. The live target uses the host image path and digest in `reference/reference_test.go`. A runner without those resources can validate the recordings only.

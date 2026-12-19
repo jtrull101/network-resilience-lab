@@ -38,7 +38,7 @@ for path in 1 2; do
     ip -n service addr add "10.0.$path.2/30" dev "peer$path"
     ip -n plant link set "wan$path" up
     ip -n service link set "peer$path" up
-    if [[ ! -f /mnt/protocol ]]; then
+    if [[ ! -f /mnt/protocol && ! -f /mnt/models ]]; then
         ip -n plant route add "$target/32" via "10.0.$path.2" metric "$path"
     fi
 done
@@ -56,6 +56,11 @@ if [[ -f /mnt/protocol ]]; then
     echo LAB-END
     exit 0
 fi
+if [[ -f /mnt/models ]]; then
+    install /mnt/observer /usr/local/bin/observer
+    bash /mnt/routing wan
+    bash /mnt/wan setup "$target"
+fi
 # Require both the expected route and real packet delivery.
 validate_path() {
     ip -n plant route get "$target" | tee /dev/ttyS1 | grep -F "dev wan$1 " >/dev/null
@@ -65,6 +70,7 @@ validate_path() {
         exit 1
     fi
     grep -F "Permission denied" <<<"$rejection"
+    if [[ -f /mnt/models ]]; then bash /mnt/wan verify "$1" "$2"; fi
     echo "LAB-PASS $2"
 }
 # Subscribe before changing carrier so the route check follows the kernel event.

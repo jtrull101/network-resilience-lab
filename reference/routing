@@ -31,6 +31,7 @@ for pair in plant:wan service:peer; do
 done
 LAB_CALIBRATE=1 ip netns exec plant /usr/local/bin/observer -test.run '^TestRouting$'
 bash /mnt/mpls
+if [[ $protocol == wan ]]; then exit 0; fi
 groupadd -r frrvty
 useradd -r -U -G frrvty -s /usr/sbin/nologin frr
 install -d -m 0750 -o frr -g frr /var/lib/frr

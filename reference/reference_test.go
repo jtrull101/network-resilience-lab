@@ -18,7 +18,7 @@ import (
 
 // Keep every guest in the matrix on the same version, even during concurrent edits.
 //
-//go:embed user-data remote network-config provision lab.clab.yml load density packages routing routing.packages mpls
+//go:embed user-data remote network-config provision lab.clab.yml load density packages routing routing.packages mpls wan
 var payload embed.FS
 
 const (
@@ -44,11 +44,11 @@ func TestEngines(t *testing.T) {
 // runGuest boots a private overlay and requires explicit evidence from all phases.
 func runGuest(t *testing.T, name string, wire *os.File, pairs int) {
 	t.Helper()
-	executeTrial(t, name, wire, pairs, "")
+	executeTrial(t, name, wire, pairs, "", nil)
 }
 
 // executeTrial provisions an immutable guest and checks all required observations.
-func executeTrial(t *testing.T, name string, wire *os.File, pairs int, protocol string) {
+func executeTrial(t *testing.T, name string, wire *os.File, pairs int, protocol string, plan *wanPlan) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), deadline)
 	defer cancel()
@@ -70,7 +70,13 @@ func executeTrial(t *testing.T, name string, wire *os.File, pairs int, protocol 
 	if wire != nil {
 		args = append(args, guestFile(t, dir, "split", nil))
 	}
-	if protocol != "" {
+	if protocol != "" || plan != nil {
+		if plan != nil {
+			models := string(plan.Primary.Model) + " " + string(plan.Backup.Model) + "\n"
+			args = append(args, guestFile(t, dir, "models", []byte(models)), guestFile(t, dir, "wan", readAsset(t, "wan")))
+		} else {
+			args = append(args, guestFile(t, dir, "protocol", []byte(protocol)))
+		}
 		executable, err := os.Executable()
 		if err != nil {
 			t.Fatal(err)
@@ -79,7 +85,7 @@ func executeTrial(t *testing.T, name string, wire *os.File, pairs int, protocol 
 		if err != nil {
 			t.Fatal(err)
 		}
-		args = append(args, guestFile(t, dir, "observer", binary), guestFile(t, dir, "protocol", []byte(protocol)), guestFile(t, dir, "routing", readAsset(t, "routing")), guestFile(t, dir, "mpls", readAsset(t, "mpls")))
+		args = append(args, guestFile(t, dir, "observer", binary), guestFile(t, dir, "routing", readAsset(t, "routing")), guestFile(t, dir, "mpls", readAsset(t, "mpls")))
 		for line := range bytes.Lines(readAsset(t, "routing.packages")) {
 			file := string(bytes.Fields(line)[2])
 			if file == "modules.deb" {
@@ -134,12 +140,20 @@ func executeTrial(t *testing.T, name string, wire *os.File, pairs int, protocol 
 		t.Fatal(err)
 	}
 	summary.Engine = name
-	if protocol != "" {
+	if protocol != "" || plan != nil {
 		gates, err := admission(string(evidence))
 		if err != nil {
 			t.Fatal(err)
 		}
 		summary.Circuits = &gates
+	}
+	if plan != nil {
+		if err := plan.verifyReplay(string(evidence)); err != nil {
+			t.Fatal(err)
+		}
+		summary.WAN = plan
+	}
+	if protocol != "" {
 		observed, err := changes(string(evidence), protocol)
 		if err != nil {
 			t.Fatal(err)
