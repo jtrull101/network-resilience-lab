@@ -77,3 +77,12 @@ Each admitted guest first runs the unloaded failover. A separate local producer 
 [All 14 guests](comparison.json) passed in 509 seconds with the revised shaper. All 32 directional rate measurements met the ±10% budgets. Four OSPF guests also completed the loaded application scenario. This local run is separate from the earlier GitHub Actions sample. The [decision brief](../lab/Network-Resilience.pdf) uses the standalone density and revised telemetry runs above.
 
 Unit, positive and negative checks passed with race detection. KVM integration, density stress through 150 endpoints, link failure and restoration under load passed. The production Go mutation gate passed. Mutation testing of shell scripts and the test harness remains incomplete.
+
+### Offline guest shutdown
+
+Run 50624051084 recorded the CORE OSPF results but exceeded the guest budget during shutdown with systemd-timesyncd still stopping.
+
+- [x] Reproduce the missing service stop and verify failure propagation.
+- [x] Stop network time synchronization before provisioning the isolated guest.
+- [x] Validate real guest shutdown twice with the unchanged 120-second budget.
+- [ ] Verify the remote comparison on the new revision.

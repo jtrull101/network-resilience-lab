@@ -3,6 +3,8 @@ set -euo pipefail
 exec >/dev/ttyS1 2>&1
 trap 'poweroff' EXIT
 echo LAB-BEGIN
+# The isolated guest has no NTP route. Finish stopping the client before loading the lab.
+systemctl stop systemd-timesyncd.service
 mount -o ro /dev/sr0 /mnt
 if [[ -f /mnt/graph ]]; then
     install /mnt/observer /usr/local/bin/observer

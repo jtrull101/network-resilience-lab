@@ -24,7 +24,7 @@
       "make profile",
       "make telemetry"
     ],
-    "notes": "Original CI passed 14 cases. Local density passed 36 cases. Loaded WAN passed 4 after burst correction. Shell and test-harness mutation coverage remains open."
+    "notes": "Two CORE OSPF guests passed after stopping the offline NTP client before provisioning. Remote matrix and harness mutation pending."
   },
   {
     "id": "routing",
