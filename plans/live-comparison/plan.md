@@ -85,4 +85,4 @@ Run 50624051084 recorded the CORE OSPF results but exceeded the guest budget dur
 - [x] Reproduce the missing service stop and verify failure propagation.
 - [x] Stop network time synchronization before provisioning the isolated guest.
 - [x] Validate real guest shutdown twice with the unchanged 120-second budget.
-- [ ] Verify the remote comparison on the new revision.
+- [x] All 14 trials passed in [run 50640408139](https://github.com/jtrull101/network-resilience-lab/actions/runs/50640408139). CORE OSPF completed in 78.39 seconds.
