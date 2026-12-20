@@ -86,13 +86,13 @@
   {
     "id": "lab-guide",
     "title": "Document the lab and index follow-up work",
-    "status": "in_progress",
+    "status": "done",
     "plan": "plans/lab-guide/plan.md",
     "tests": [
       "make docs",
       "make check"
     ],
-    "notes": "Verify the replay example and plan links."
+    "notes": "Replay example and plan links verified. Zensical strict build and preview passed."
   },
   {
     "id": "live-comparison",

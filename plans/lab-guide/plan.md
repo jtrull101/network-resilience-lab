@@ -9,4 +9,4 @@ Give a new contributor a working replay command and a way to find the limits of 
 
 Keep the README short. Put setup details in the guide and acceptance criteria in the plans.
 
-- [ ] Resolve the Material end-of-life warning before enabling the docs build in CI.
+- [x] Build with pinned Zensical in CI. Confirm the guide renders and a broken link fails strict validation.

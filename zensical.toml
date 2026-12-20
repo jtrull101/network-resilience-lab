@@ -1,0 +1,4 @@
+[project]
+site_name = "Network resilience lab"
+site_dir = ".cache/site"
+nav = [{ "Running a replay" = "index.md" }]
