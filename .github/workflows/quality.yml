@@ -15,6 +15,7 @@ jobs:
         with:
           persist-credentials: false
       - run: make ci
+      - run: make docs
 
   live:
     name: Live engine comparison

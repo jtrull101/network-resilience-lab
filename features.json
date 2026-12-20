@@ -1,5 +1,75 @@
 [
   {
+    "id": "distributed-replay",
+    "title": "Run one scenario across multiple workers",
+    "status": "planned",
+    "plan": "plans/distributed-replay/plan.md",
+    "tests": [
+      "Measure timing drift and service outcomes. Interrupt one worker and reject incomplete evidence."
+    ],
+    "notes": "The graph benchmark counts cross-worker links. Live replay runs inside one VM per revision."
+  },
+  {
+    "id": "dynamic-routing",
+    "title": "Generate routing configurations from the topology",
+    "status": "planned",
+    "plan": "plans/dynamic-routing/plan.md",
+    "tests": [
+      "Verify OSPF and eBGP change paths without injected static routes and reconverge after repair."
+    ],
+    "notes": "JSON replay installs static routes. FRR runs in a separate fixed lab."
+  },
+  {
+    "id": "engine-adapters",
+    "title": "Run the same declared topology on each backend",
+    "status": "planned",
+    "plan": "plans/engine-adapters/plan.md",
+    "tests": [
+      "Replay the relay fixture on all three backends and flag unsupported features or divergent paths."
+    ],
+    "notes": "The current engine comparison provisions fixed endpoint pairs."
+  },
+  {
+    "id": "fault-selection",
+    "title": "Select scenarios from the topology diff",
+    "status": "planned",
+    "plan": "plans/fault-selection/plan.md",
+    "tests": [
+      "Remove the only alternate path. Verify the planner predicts the partition and the lab observes loss and recovery."
+    ],
+    "notes": "Today the scenario names one active link and requires an alternate path."
+  },
+  {
+    "id": "freshness-policy",
+    "title": "Set freshness and recovery limits per service",
+    "status": "planned",
+    "plan": "plans/freshness-policy/plan.md",
+    "tests": [
+      "Replay a trace with six late readings. Verify a zero-miss policy fails even when P95 passes."
+    ],
+    "notes": "The candidate can meet P95 while individual readings still miss the fixed 100 ms deadline."
+  },
+  {
+    "id": "harness-mutation",
+    "title": "Test the guest scripts and evidence checks with deliberately broken inputs",
+    "status": "planned",
+    "plan": "plans/harness-mutation/plan.md",
+    "tests": [
+      "Show that bypassing the link cut, dropping an acknowledgement or omitting recovery fails the suite."
+    ],
+    "notes": "Gremlins covers production Go. Shell scripts and Go test helpers are outside that count."
+  },
+  {
+    "id": "incident-replay",
+    "title": "Check a replay against a recorded customer outage",
+    "status": "planned",
+    "plan": "plans/incident-replay/plan.md",
+    "tests": [
+      "Reject a model that predicts the wrong affected site or misses the agreed timing window."
+    ],
+    "notes": "A synthetic topology can pass while predicting the wrong affected sites."
+  },
+  {
     "id": "lab",
     "title": "Compare real-time network emulators",
     "status": "done",
@@ -14,6 +84,17 @@
     "notes": "Synthetic endpoint comparison passed locally. No claim of customer or vendor fidelity."
   },
   {
+    "id": "lab-guide",
+    "title": "Document the lab and index follow-up work",
+    "status": "done",
+    "plan": "plans/lab-guide/plan.md",
+    "tests": [
+      "make docs",
+      "make check"
+    ],
+    "notes": "Replay example and plan links verified. Zensical strict build and preview passed."
+  },
+  {
     "id": "live-comparison",
     "title": "Compare three live engines in CI",
     "status": "blocked",
@@ -24,7 +105,17 @@
       "make profile",
       "make telemetry"
     ],
-    "notes": "Two CORE OSPF guests passed after stopping the offline NTP client before provisioning. Remote matrix and harness mutation pending."
+    "notes": "All 14 remote trials passed in run 50640408139. Harness mutation coverage remains open."
+  },
+  {
+    "id": "mpls-signaling",
+    "title": "Exercise dynamic MPLS label changes",
+    "status": "planned",
+    "plan": "plans/mpls-signaling/plan.md",
+    "tests": [
+      "Verify the new label forwards traffic and a stale binding fails validation."
+    ],
+    "notes": "The current MPLS checks use fixed label bindings."
   },
   {
     "id": "routing",
@@ -37,18 +128,48 @@
       "make check",
       "make mutation"
     ],
-    "notes": "Four WAN replays passed. Dynamic LDP, VRF isolation, overload and non-Go mutation coverage remain open."
+    "notes": "OSPF and eBGP carrier failover passed. Dynamic labels, VRF separation and silent failures remain open."
+  },
+  {
+    "id": "segmentation",
+    "title": "Verify management and tenant isolation during failover",
+    "status": "planned",
+    "plan": "plans/segmentation/plan.md",
+    "tests": [
+      "Verify permitted traffic reaches the intended tenant and no prohibited traffic crosses tenants."
+    ],
+    "notes": "The current management check verifies a local route prohibition."
+  },
+  {
+    "id": "service-dependencies",
+    "title": "Replay multiple dependent services",
+    "status": "planned",
+    "plan": "plans/service-dependencies/plan.md",
+    "tests": [
+      "Stop a shared broker. Verify both clients lose telemetry, local control continues and an unrelated site stays healthy."
+    ],
+    "notes": "The current scenario follows one controller and one broker."
+  },
+  {
+    "id": "shared-failures",
+    "title": "Model shared infrastructure and unknown paths",
+    "status": "planned",
+    "plan": "plans/shared-failures/plan.md",
+    "tests": [
+      "Cut a shared conduit and verify both links fail. Report unknown when the two assumptions change the verdict."
+    ],
+    "notes": "Two circuits can share a carrier, conduit or upstream router."
   },
   {
     "id": "topology-replay",
     "title": "Rebuild and compare declarative network revisions",
-    "status": "in_progress",
+    "status": "blocked",
     "plan": "plans/topology-replay/plan.md",
     "tests": [
       "make check",
       "make mutation",
       "make replay"
     ],
-    "notes": "Two local Git topologies passed and the broken candidate was rejected. Remote CI and harness mutation pending."
+    "notes": "Two local Git topologies and the CI replay passed. Harness mutation coverage remains open."
   }
 ]

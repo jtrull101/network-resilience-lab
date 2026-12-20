@@ -54,6 +54,6 @@ One earlier Git run produced no verdict. Both guests exceeded the 120-second dea
 
 A second local Git repository supplied [six nodes](relay/topology.json) without changes to the lab. A sensor and collector shared an access link on both paths. The compiler reported the shared link as a single point of failure. Cutting the middle link of the three-hop path moved delivery to the four-hop path. Changing the [relay bottleneck](relay/baseline.json) from 100 to 500 Mbps reduced [observed P95](relay/results.json) from 1,041.43 ms to 1.06 ms and late frames from 150 to zero. To reproduce, use the three JSON definitions in the relay directory in place of the factory definitions in an isolated checkout. The [unchanged factory control](negative.json) records the failed candidate separately.
 
-Production Go mutation passed with 125 mutants killed, none surviving or timed out. The shell and Go test harness still lack mutation coverage. Remote execution of the new workflow is pending.
+Production Go mutation passed with 125 mutants killed, none surviving or timed out. The shell and Go test harness still lack mutation coverage. The replay passed in [run 50640408139](https://github.com/jtrull101/network-resilience-lab/actions/runs/50640408139).
 
 The pinned workflow entry point `bash ci/tools replay` ran locally against the same two factory commits. It produced a GitHub step summary with baseline P95 1,041.26 ms and candidate P95 0.40 ms. Existing loaded OSPF trials also passed on Linux, Mininet, CORE and Containerlab after sharing the telemetry transport.

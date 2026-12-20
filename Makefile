@@ -95,3 +95,18 @@ telemetry: prepare-routing  ## Measure freshness during WAN failover under load.
 .PHONY: replay
 replay:  ## Compare the fixture or LAB_BASE and LAB_HEAD commit IDs in fresh guests.
 	CGO_ENABLED=0 $(TRIAL) -run '^TestReplay$$' -v ./reference
+
+# Documentation
+DOCS_UV := .cache/docs-tools/bin/uv
+DOCS_RUN := UV_PROJECT_ENVIRONMENT=.cache/docs-env $(DOCS_UV) run --locked zensical
+
+$(DOCS_UV):
+	python3 -m venv .cache/docs-tools
+	.cache/docs-tools/bin/pip install uv==0.13.7
+
+.PHONY: docs docs-serve
+docs: $(DOCS_UV)  ## Build the lab guide and check links.
+	$(DOCS_RUN) build --strict
+
+docs-serve: $(DOCS_UV)  ## Preview the guide locally.
+	$(DOCS_RUN) serve
