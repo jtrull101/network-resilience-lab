@@ -76,6 +76,11 @@ func measureDelivery(sent, acks []time.Time, restore time.Time) (deliveryStats, 
 
 // readTelemetry rejects a missing demonstration of overload or incomplete recovery.
 func readTelemetry(log string) (deliveryStats, error) {
+	return parseDelivery(log, true)
+}
+
+// parseDelivery separates evidence integrity from the expected overload demonstration.
+func parseDelivery(log string, overload bool) (deliveryStats, error) {
 	var stats deliveryStats
 	records := 0
 	for line := range strings.Lines(log) {
@@ -86,7 +91,7 @@ func readTelemetry(log string) (deliveryStats, error) {
 			}
 		}
 	}
-	if records != 1 || stats.Frames != frameCount || stats.Late <= 0 || stats.Late > frameCount || stats.BeforeLate != 0 || stats.FinalLate != 0 || stats.PendingAtRestore <= 0 || stats.PeakPending < stats.PendingAtRestore || stats.DrainMS <= 0 || stats.BackupRouteMS <= 0 || stats.PrimaryRouteMS <= 0 || stats.P95MS <= milliseconds(freshness) {
+	if records != 1 || stats.Frames != frameCount || stats.Late < 0 || stats.Late > frameCount || stats.BeforeLate != 0 || stats.FinalLate != 0 || stats.PeakPending < stats.PendingAtRestore || stats.BackupRouteMS <= 0 || stats.PrimaryRouteMS <= 0 || stats.P95MS <= 0 || (overload && (stats.Late == 0 || stats.PendingAtRestore <= 0 || stats.DrainMS <= 0 || stats.P95MS <= milliseconds(freshness))) {
 		return stats, fmt.Errorf("invalid overload or recovery evidence: %+v", stats)
 	}
 	return stats, nil

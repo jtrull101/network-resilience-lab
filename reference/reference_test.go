@@ -52,6 +52,7 @@ type trialOptions struct {
 	protocol  string
 	plan      *wanPlan
 	telemetry bool
+	replay    *replayPlan
 }
 
 // executeTrial provisions an immutable guest and checks all required observations.
@@ -74,6 +75,22 @@ func executeTrial(t *testing.T, name string, wire *os.File, pairs int, options t
 	args := []string{"-as", "mkisofs", "-quiet", "-V", "cidata", "-J", "-r", "-o", iso, meta, engine}
 	for _, file := range []string{"user-data", "network-config", "provision", "lab.clab.yml", "load", "density"} {
 		args = append(args, guestFile(t, dir, file, readAsset(t, file)))
+	}
+	if options.replay != nil {
+		encoded, err := json.Marshal(options.replay)
+		if err != nil {
+			t.Fatal(err)
+		}
+		exe, err := os.Executable()
+		if err != nil {
+			t.Fatal(err)
+		}
+		args = append(args, guestFile(t, dir, "graph", encoded))
+		binary, err := os.ReadFile(exe)
+		if err != nil {
+			t.Fatal(err)
+		}
+		args = append(args, guestFile(t, dir, "observer", binary))
 	}
 	if options.telemetry {
 		args = append(args, guestFile(t, dir, "telemetry", nil))
@@ -143,6 +160,9 @@ func executeTrial(t *testing.T, name string, wire *os.File, pairs int, options t
 	evidence, _, _ := bytes.Cut(log, []byte("LAB-END"))
 	t.Log(string(evidence))
 
+	if options.replay != nil {
+		return replayEvidence(t, string(out), *options.replay)
+	}
 	if !complete(string(out)) {
 		t.Fatal("incomplete or invalid evidence")
 	}

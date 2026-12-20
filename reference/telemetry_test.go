@@ -109,7 +109,7 @@ func loadedTransition(t *testing.T, protocol, state, path string) (time.Time, fl
 }
 
 // exerciseTelemetry drains the bounded queue and requires all receiver acknowledgements.
-func exerciseTelemetry(t *testing.T, conn net.Conn, protocol string) deliveryStats {
+func exerciseTelemetry(t *testing.T, conn net.Conn, change trafficTransition) deliveryStats {
 	t.Helper()
 	frames := make(chan reading, frameCount)
 	events := make(chan int, 2)
@@ -122,11 +122,11 @@ func exerciseTelemetry(t *testing.T, conn net.Conn, protocol string) deliverySta
 	if <-events != cutFrame {
 		t.Fatal("missing fault event")
 	}
-	_, backup := loadedTransition(t, protocol, "down", "wan2")
+	_, backup := change(t, "down", "wan2")
 	if <-events != restoreFrame {
 		t.Fatal("missing restoration event")
 	}
-	restored, primary := loadedTransition(t, protocol, "up", "wan1")
+	restored, primary := change(t, "up", "wan1")
 	trace := <-done
 	if err := <-writes; err != nil {
 		t.Fatal(err)
@@ -146,6 +146,15 @@ func exerciseTelemetry(t *testing.T, conn net.Conn, protocol string) deliverySta
 
 // runTelemetry binds to the advertised plant loopback so the TCP session survives a path change.
 func runTelemetry(t *testing.T, protocol string) {
+	streamTelemetry(t, func(t *testing.T, state, path string) (time.Time, float64) {
+		return loadedTransition(t, protocol, state, path)
+	})
+}
+
+type trafficTransition func(*testing.T, string, string) (time.Time, float64)
+
+// streamTelemetry runs the same load for dynamic and compiled routing.
+func streamTelemetry(t *testing.T, change trafficTransition) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), convergenceBudget)
 	defer cancel()
@@ -177,7 +186,7 @@ func runTelemetry(t *testing.T, protocol string) {
 	if err := conn.SetDeadline(time.Now().Add(convergenceBudget)); err != nil {
 		t.Fatal(err)
 	}
-	stats := exerciseTelemetry(t, conn, protocol)
+	stats := exerciseTelemetry(t, conn, change)
 	out, err := io.ReadAll(stream)
 	if err != nil {
 		t.Fatal(err)

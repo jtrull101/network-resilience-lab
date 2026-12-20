@@ -49,6 +49,6 @@
       "make mutation",
       "make replay"
     ],
-    "notes": "One telemetry dependency, static paths and an explicit link fault."
+    "notes": "Two local Git topologies passed and the broken candidate was rejected. Remote CI and harness mutation pending."
   }
 ]

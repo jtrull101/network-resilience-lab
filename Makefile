@@ -91,3 +91,7 @@ profile: prepare  ## Measure CPU and peak RSS over three boots per size.
 .PHONY: telemetry
 telemetry: prepare-routing  ## Measure freshness during WAN failover under load.
 	CGO_ENABLED=0 $(TRIAL) -run '^TestTelemetry$$' -v ./reference
+
+.PHONY: replay
+replay:  ## Compare the fixture or LAB_BASE and LAB_HEAD commit IDs in fresh guests.
+	CGO_ENABLED=0 $(TRIAL) -run '^TestReplay$$' -v ./reference

@@ -24,8 +24,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Verify nested KVM and prepare the pinned Ubuntu image
         run: bash ci/guest-tools
+      - name: Compare the service before and after the topology change
+        env:
+          LAB_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          LAB_HEAD: ${{ github.sha }}
+        run: |
+          sudo -n -u "$(id -un)" -g kvm GITHUB_STEP_SUMMARY="$GITHUB_STEP_SUMMARY" LAB_BASE="$LAB_BASE" LAB_HEAD="$LAB_HEAD" bash ci/tools replay
       - name: Run live routing and density trials
         run: |
           sudo -n -u "$(id -un)" -g kvm GITHUB_STEP_SUMMARY="$GITHUB_STEP_SUMMARY" bash ci/tools compare
