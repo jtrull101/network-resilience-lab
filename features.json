@@ -14,6 +14,19 @@
     "notes": "Synthetic endpoint comparison passed locally. No claim of customer or vendor fidelity."
   },
   {
+    "id": "live-comparison",
+    "title": "Compare three live engines in CI",
+    "status": "blocked",
+    "plan": "plans/live-comparison/plan.md",
+    "tests": [
+      "make ci",
+      "make compare",
+      "make profile",
+      "make telemetry"
+    ],
+    "notes": "Two CORE OSPF guests passed after stopping the offline NTP client before provisioning. Remote matrix and harness mutation pending."
+  },
+  {
     "id": "routing",
     "title": "Measure OSPF and BGP convergence with FRRouting",
     "status": "in_progress",
@@ -25,5 +38,17 @@
       "make mutation"
     ],
     "notes": "Four WAN replays passed. Dynamic LDP, VRF isolation, overload and non-Go mutation coverage remain open."
+  },
+  {
+    "id": "topology-replay",
+    "title": "Rebuild and compare declarative network revisions",
+    "status": "in_progress",
+    "plan": "plans/topology-replay/plan.md",
+    "tests": [
+      "make check",
+      "make mutation",
+      "make replay"
+    ],
+    "notes": "Two local Git topologies passed and the broken candidate was rejected. Remote CI and harness mutation pending."
   }
 ]

@@ -24,6 +24,10 @@ const (
 func TestRouting(t *testing.T) {
 	t.Parallel()
 	if os.Args[0] == "/usr/local/bin/observer" {
+		if os.Getenv("LAB_BROKER") == "1" {
+			serveTelemetry(t)
+			return
+		}
 		for _, link := range circuits() {
 			if os.Getenv("LAB_RECEIVER") == link.name {
 				serveFlow(t, link)
@@ -41,7 +45,7 @@ func TestRouting(t *testing.T) {
 	}
 	for _, engine := range []string{"reference", "mininet", "core", "containerlab"} {
 		for _, protocol := range []string{"ospf", "bgp"} {
-			t.Run(engine+"/"+protocol, func(t *testing.T) { t.Parallel(); executeTrial(t, engine, nil, 1, protocol, nil) })
+			t.Run(engine+"/"+protocol, func(t *testing.T) { t.Parallel(); executeTrial(t, engine, nil, 1, trialOptions{protocol: protocol}) })
 		}
 	}
 }
@@ -112,12 +116,24 @@ func observe(t *testing.T) {
 	transition(t, protocol, "up", "wan1")
 	validatePhase(t, "recovery")
 	checkPeers(t, protocol)
+	if _, err := os.Stat("/mnt/telemetry"); err == nil {
+		runTelemetry(t, protocol)
+	} else if !os.IsNotExist(err) {
+		t.Fatal(err)
+	}
 }
 
 // validatePhase requires positive delivery and an explicit policy denial.
 func validatePhase(t *testing.T, phase string) {
 	t.Helper()
 	fmt.Print(command(t, "bash", "/mnt/load"))
+	checkManagement(t)
+	fmt.Println("LAB-PASS", phase)
+}
+
+// checkManagement requires both the policy and an actual denied lookup.
+func checkManagement(t *testing.T) {
+	t.Helper()
 	if !strings.Contains(command(t, "ip", "route", "show", "type", "prohibit"), "prohibit 192.0.2.101") {
 		t.Fatal("lost management policy")
 	}
@@ -125,7 +141,6 @@ func validatePhase(t *testing.T, phase string) {
 	if err == nil || !strings.Contains(string(out), "Permission denied") {
 		t.Fatalf("expected policy denial: %v %s", err, out)
 	}
-	fmt.Println("LAB-PASS", phase)
 }
 
 // checkPeers rejects runs that never established a usable backup adjacency.
@@ -159,7 +174,7 @@ func TestWANReplay(t *testing.T) {
 				t.Fatal(err)
 			}
 			t.Logf("PLAN %+v", plan)
-			executeTrial(t, "reference", nil, 1, "", &plan)
+			executeTrial(t, "reference", nil, 1, trialOptions{plan: &plan})
 		})
 	}
 }

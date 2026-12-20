@@ -1,6 +1,6 @@
 05d17ad3abe56df9090f6637dfad9cd3fd84987df34ee2cd6e8d6928c730ec4b https://deb.frrouting.org/frr/pool/frr-stable/f/frr/frr_10.7.1-0~ubuntu24.04.1_amd64.deb frr.deb
 03ffcf092652aa41a5f474de2a24902fc21502e2fe1c70ff22c15f7859ad166f https://deb.frrouting.org/frr/pool/frr-stable/liby/libyang3/libyang3_3.13.6-1~ubuntu24.04u1_amd64.deb libyang3.deb
-f84475f79e5b95c4caf98a7aef781bada3de44e9db05438b45b231da8fc7fc04 https://mirrors.edge.kernel.org/ubuntu/pool/main/c/c-ares/libcares2_1.27.0-1.0ubuntu1_amd64.deb libcares2.deb
-7766135c10bdabd9f0f7c9e25e5cb9afe0f6f6f1172d9f314f321853695bb299 https://mirrors.edge.kernel.org/ubuntu/pool/main/p/pcre2/libpcre2-posix3_10.42-4ubuntu2_amd64.deb libpcre2-posix3.deb
-3ac608d78e9e981e14ba7ceb141a46e3dd3ae8d6dbb3a7ecafd2698fe9930584 https://mirrors.edge.kernel.org/ubuntu/pool/main/j/json-c/libjson-c5_0.17-1build1_amd64.deb libjson-c5.deb
+f84475f79e5b95c4caf98a7aef781bada3de44e9db05438b45b231da8fc7fc04 https://snapshot.ubuntu.com/ubuntu/20261017T000000Z/pool/main/c/c-ares/libcares2_1.27.0-1.0ubuntu1_amd64.deb libcares2.deb
+7766135c10bdabd9f0f7c9e25e5cb9afe0f6f6f1172d9f314f321853695bb299 https://snapshot.ubuntu.com/ubuntu/20261017T000000Z/pool/main/p/pcre2/libpcre2-posix3_10.42-4ubuntu2_amd64.deb libpcre2-posix3.deb
+3ac608d78e9e981e14ba7ceb141a46e3dd3ae8d6dbb3a7ecafd2698fe9930584 https://snapshot.ubuntu.com/ubuntu/20261017T000000Z/pool/main/j/json-c/libjson-c5_0.17-1build1_amd64.deb libjson-c5.deb
 b3f16d16b54796497884b27810b0942243bdc6ef26da1ce821e948ece39a9492 https://snapshot.ubuntu.com/ubuntu/20261017T000000Z/pool/main/l/linux/linux-modules-extra-6.8.0-147-generic_6.8.0-147.147_amd64.deb modules.deb

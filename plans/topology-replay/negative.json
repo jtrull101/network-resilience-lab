@@ -1,0 +1,30 @@
+{
+  "baseline": {
+    "Frames": 450,
+    "Late": 148,
+    "BeforeLate": 0,
+    "FinalLate": 0,
+    "PeakPending": 61,
+    "PendingAtRestore": 61,
+    "BackupRouteMS": 11.561245,
+    "PrimaryRouteMS": 15.67444,
+    "DrainMS": 192.751984,
+    "P50MS": 0.514124,
+    "P95MS": 1042.515605,
+    "MaxControlDelayMS": 9.56274
+  },
+  "candidate": {
+    "Frames": 450,
+    "Late": 148,
+    "BeforeLate": 0,
+    "FinalLate": 0,
+    "PeakPending": 61,
+    "PendingAtRestore": 61,
+    "BackupRouteMS": 10.709908,
+    "PrimaryRouteMS": 14.197759,
+    "DrainMS": 189.84466,
+    "P50MS": 0.485992,
+    "P95MS": 1038.534298,
+    "MaxControlDelayMS": 8.790399
+  }
+}

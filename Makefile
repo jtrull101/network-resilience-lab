@@ -1,70 +1,97 @@
-# Bound concurrent lab runs on the workstation.
+.DEFAULT_GOAL := check
+
+# Limit concurrent guests on the workstation.
 GUEST_PAIRS := 2
-.PHONY: check fmt lint security benchmark engines
-# Run offline model checks.
-check: lint security
+KVM_TEST := go test -parallel $(GUEST_PAIRS) -tags kvm
+TRIAL := $(KVM_TEST) -count=1
+SCRIPTS := reference/wan reference/mpls reference/routing ci/tools ci/guest-tools \
+           reference/user-data reference/prepare reference/provision \
+           reference/load reference/remote reference/density
+
+# Quality and model checks
+.PHONY: check ci fmt lint security mutation benchmark
+
+check: lint security  ## Run static checks and tests with race detection.
 	go test -race ./...
-# Format Go sources.
-fmt:
+
+ci:  ## Bootstrap pinned tools and run quality, mutation and graph checks.
+	bash ci/tools
+
+fmt:  ## Format Go sources.
 	gofmt -w *.go reference/*.go
-# Verify formatting and static analysis.
-lint:
+
+lint:  ## Check formatting and analyze Go and shell sources.
 	test -z "$$(gofmt -l *.go reference/*.go)"
-	shellcheck reference/wan reference/mpls reference/routing ci/tools reference/user-data reference/prepare reference/provision reference/load reference/remote reference/density
+	shellcheck $(SCRIPTS)
 	go vet -tags kvm ./...
 	golangci-lint run --build-tags kvm
-# Scan working files for credentials.
-security:
+
+security:  ## Scan for credentials and vulnerable Go dependencies.
 	gitleaks dir .
 	go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
-# Measure graph construction and edge accounting.
-benchmark:
-	go run .
-# Download and verify the pinned guest payload.
-.PHONY: prepare reference
-prepare:
-	bash reference/prepare
-# Run a single trial for each engine without connecting the guests to the host.
-engines: prepare
-	go test -parallel $(GUEST_PAIRS) -tags kvm -count=1 -run TestEngines -v ./reference
-# Exercise the reference twice in fresh guests.
-reference:
-	go test -parallel $(GUEST_PAIRS) -tags kvm -count=2 -run TestReference -v ./reference
-.PHONY: split
-# Exercise a dependency across two isolated VMs, with no host network bridge.
-split: prepare
-	go test -parallel $(GUEST_PAIRS) -tags kvm -count=1 -run TestSplit -v ./reference
-.PHONY: mutation
-# Exercise all production Go mutants and reject gaps.
-mutation:
-	go run github.com/go-gremlins/gremlins/cmd/gremlins@v0.9.2 unleash --workers 2 --threshold-efficacy 100 --threshold-mcover 100 ./...
-.PHONY: ci
-# Bootstrap pinned quality tools inside a disposable runner.
-ci:
-	bash ci/tools
-.PHONY: density
-# Check every pair at 10 and 100 resident endpoints before verifying link loss.
-density: prepare
-	go test -parallel $(GUEST_PAIRS) -tags kvm -count=1 -run TestDensity -v ./reference
-.PHONY: containerlab
-# Verify the local endpoint image at both densities and across the VM boundary.
-containerlab: prepare
-	go test -parallel $(GUEST_PAIRS) -tags kvm -count=1 -run 'Test(Engines|Split|Density)/containerlab' -v ./reference
-.PHONY: routing routing-reference prepare-routing
-# Verify the FRR payload separately so static trials remain offline.
-prepare-routing: prepare
-	bash reference/prepare routing.packages
-# Require real label forwarding and bidirectional throughput before comparing candidates.
-routing-reference: prepare-routing
-	CGO_ENABLED=0 go test -parallel $(GUEST_PAIRS) -tags kvm -count=1 -run 'TestRouting/reference' -v ./reference
-# Run candidate trials only if both reference protocols pass.
-routing: routing-reference
-	CGO_ENABLED=0 go test -parallel $(GUEST_PAIRS) -tags kvm -count=1 -run 'TestRouting/(mininet|core|containerlab)' -v ./reference
 
-.PHONY: wan wan-ci
-# Replay all WAN combinations on the pinned, isolated KVM reference.
-wan: prepare-routing
-	CGO_ENABLED=0 go test -parallel $(GUEST_PAIRS) -tags kvm -count=1 -run '^TestWANReplay$$' -v ./reference
-# Use the pinned CI tools for both offline checks and live WAN trials.
-wan-ci:
+mutation:  ## Require full Go mutant coverage and efficacy.
+	go run github.com/go-gremlins/gremlins/cmd/gremlins@v0.9.2 unleash \
+		--workers 2 --threshold-efficacy 100 --threshold-mcover 100 ./...
+
+benchmark:  ## Measure synthetic graph construction and edge accounting.
+	go run .
+
+# Guest preparation
+.PHONY: prepare prepare-routing
+
+prepare:  ## Download and verify engine packages.
+	bash reference/prepare
+
+prepare-routing: prepare  ## Verify FRR and matching kernel modules.
+	bash reference/prepare routing.packages
+
+# Live endpoint trials
+.PHONY: reference engines density split containerlab
+
+reference:  ## Run the Linux baseline twice in fresh guests.
+	$(KVM_TEST) -count=2 -run TestReference -v ./reference
+
+engines: prepare  ## Exercise each backend with two endpoints.
+	$(TRIAL) -run TestEngines -v ./reference
+
+density: prepare  ## Check 10 and 100 endpoints per backend.
+	$(TRIAL) -run TestDensity -v ./reference
+
+split: prepare  ## Exercise a dependency across two isolated VMs.
+	$(TRIAL) -run TestSplit -v ./reference
+
+containerlab: prepare  ## Run all static Containerlab trials.
+	$(TRIAL) -run 'Test(Engines|Split|Density)/containerlab' -v ./reference
+
+# Live routing and WAN trials
+.PHONY: routing-reference routing wan wan-ci compare
+
+routing-reference: prepare-routing  ## Qualify both protocols on Linux.
+	CGO_ENABLED=0 $(TRIAL) -run 'TestRouting/reference' -v ./reference
+
+routing: routing-reference  ## Compare routing after reference admission.
+	CGO_ENABLED=0 $(TRIAL) -run 'TestRouting/(mininet|core|containerlab)' -v ./reference
+
+wan: prepare-routing  ## Replay all WAN model combinations.
+	CGO_ENABLED=0 $(TRIAL) -run '^TestWANReplay$$' -v ./reference
+
+wan-ci:  ## Run quality checks and live WAN replay with pinned tools.
 	bash ci/tools wan
+
+compare: prepare-routing  ## Run the full live matrix and publish measurements.
+	CGO_ENABLED=0 $(TRIAL) -timeout 15m -run '^TestLiveComparison$$' -v ./reference
+
+# Repeated feasibility trials
+.PHONY: profile
+
+profile: prepare  ## Measure CPU and peak RSS over three boots per size.
+	$(TRIAL) -timeout 45m -run '^TestProfile$$' -v ./reference
+
+.PHONY: telemetry
+telemetry: prepare-routing  ## Measure freshness during WAN failover under load.
+	CGO_ENABLED=0 $(TRIAL) -run '^TestTelemetry$$' -v ./reference
+
+.PHONY: replay
+replay:  ## Compare the fixture or LAB_BASE and LAB_HEAD commit IDs in fresh guests.
+	CGO_ENABLED=0 $(TRIAL) -run '^TestReplay$$' -v ./reference

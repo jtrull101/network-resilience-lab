@@ -1,0 +1,542 @@
+[
+  {
+    "HostCPUMillis": 26901,
+    "PeakRSSKiB": 1181980,
+    "Engine": "containerlab",
+    "Endpoints": 10,
+    "Split": false,
+    "SetupSeconds": 7.471874952316284,
+    "AvailableKiBBefore": 1186792,
+    "AvailableKiBAfter": 1055868,
+    "MaxRTTMillis": [
+      0.068,
+      0.067,
+      0.076
+    ]
+  },
+  {
+    "HostCPUMillis": 25458,
+    "PeakRSSKiB": 1162672,
+    "Engine": "containerlab",
+    "Endpoints": 10,
+    "Split": false,
+    "SetupSeconds": 7.682772159576416,
+    "AvailableKiBBefore": 1172396,
+    "AvailableKiBAfter": 1035124,
+    "MaxRTTMillis": [
+      0.101,
+      0.094,
+      0.114
+    ]
+  },
+  {
+    "HostCPUMillis": 31792,
+    "PeakRSSKiB": 1139812,
+    "Engine": "containerlab",
+    "Endpoints": 10,
+    "Split": false,
+    "SetupSeconds": 17.052428007125854,
+    "AvailableKiBBefore": 1176480,
+    "AvailableKiBAfter": 1035048,
+    "MaxRTTMillis": [
+      2.31,
+      0.457,
+      2.482
+    ]
+  },
+  {
+    "HostCPUMillis": 14814,
+    "PeakRSSKiB": 574808,
+    "Engine": "core",
+    "Endpoints": 10,
+    "Split": false,
+    "SetupSeconds": 0.12929010391235352,
+    "AvailableKiBBefore": 1189860,
+    "AvailableKiBAfter": 1181756,
+    "MaxRTTMillis": [
+      0.132,
+      0.075,
+      0.071
+    ]
+  },
+  {
+    "HostCPUMillis": 16785,
+    "PeakRSSKiB": 565520,
+    "Engine": "core",
+    "Endpoints": 10,
+    "Split": false,
+    "SetupSeconds": 0.10725903511047363,
+    "AvailableKiBBefore": 1168964,
+    "AvailableKiBAfter": 1164124,
+    "MaxRTTMillis": [
+      0.15,
+      0.108,
+      0.615
+    ]
+  },
+  {
+    "HostCPUMillis": 16851,
+    "PeakRSSKiB": 569608,
+    "Engine": "core",
+    "Endpoints": 10,
+    "Split": false,
+    "SetupSeconds": 0.1343388557434082,
+    "AvailableKiBBefore": 1179632,
+    "AvailableKiBAfter": 1175112,
+    "MaxRTTMillis": [
+      0.056,
+      0.074,
+      0.114
+    ]
+  },
+  {
+    "HostCPUMillis": 17617,
+    "PeakRSSKiB": 577800,
+    "Engine": "mininet",
+    "Endpoints": 10,
+    "Split": false,
+    "SetupSeconds": 0.08927392959594727,
+    "AvailableKiBBefore": 1154828,
+    "AvailableKiBAfter": 1172800,
+    "MaxRTTMillis": [
+      0.108,
+      0.074,
+      0.075
+    ]
+  },
+  {
+    "HostCPUMillis": 18541,
+    "PeakRSSKiB": 595516,
+    "Engine": "mininet",
+    "Endpoints": 10,
+    "Split": false,
+    "SetupSeconds": 0.10501790046691895,
+    "AvailableKiBBefore": 1159308,
+    "AvailableKiBAfter": 1157860,
+    "MaxRTTMillis": [
+      0.06,
+      0.199,
+      0.86
+    ]
+  },
+  {
+    "HostCPUMillis": 23419,
+    "PeakRSSKiB": 573572,
+    "Engine": "mininet",
+    "Endpoints": 10,
+    "Split": false,
+    "SetupSeconds": 0.1602768898010254,
+    "AvailableKiBBefore": 1168660,
+    "AvailableKiBAfter": 1168264,
+    "MaxRTTMillis": [
+      0.122,
+      0.109,
+      0.112
+    ]
+  },
+  {
+    "HostCPUMillis": 39159,
+    "PeakRSSKiB": 1353092,
+    "Engine": "containerlab",
+    "Endpoints": 50,
+    "Split": false,
+    "SetupSeconds": 12.778231143951416,
+    "AvailableKiBBefore": 1165668,
+    "AvailableKiBAfter": 852928,
+    "MaxRTTMillis": [
+      0.122,
+      0.122,
+      0.079
+    ]
+  },
+  {
+    "HostCPUMillis": 40262,
+    "PeakRSSKiB": 1355152,
+    "Engine": "containerlab",
+    "Endpoints": 50,
+    "Split": false,
+    "SetupSeconds": 13.623619794845581,
+    "AvailableKiBBefore": 1157876,
+    "AvailableKiBAfter": 851364,
+    "MaxRTTMillis": [
+      0.096,
+      1.244,
+      1.098
+    ]
+  },
+  {
+    "HostCPUMillis": 37069,
+    "PeakRSSKiB": 1361328,
+    "Engine": "containerlab",
+    "Endpoints": 50,
+    "Split": false,
+    "SetupSeconds": 11.423473119735718,
+    "AvailableKiBBefore": 1184828,
+    "AvailableKiBAfter": 851716,
+    "MaxRTTMillis": [
+      0.086,
+      0.09,
+      0.068
+    ]
+  },
+  {
+    "HostCPUMillis": 18032,
+    "PeakRSSKiB": 567904,
+    "Engine": "core",
+    "Endpoints": 50,
+    "Split": false,
+    "SetupSeconds": 0.3439168930053711,
+    "AvailableKiBBefore": 1171052,
+    "AvailableKiBAfter": 1161516,
+    "MaxRTTMillis": [
+      0.133,
+      0.48,
+      0.077
+    ]
+  },
+  {
+    "HostCPUMillis": 17061,
+    "PeakRSSKiB": 577656,
+    "Engine": "core",
+    "Endpoints": 50,
+    "Split": false,
+    "SetupSeconds": 0.3869760036468506,
+    "AvailableKiBBefore": 1165852,
+    "AvailableKiBAfter": 1163236,
+    "MaxRTTMillis": [
+      0.092,
+      0.083,
+      0.064
+    ]
+  },
+  {
+    "HostCPUMillis": 15060,
+    "PeakRSSKiB": 577300,
+    "Engine": "core",
+    "Endpoints": 50,
+    "Split": false,
+    "SetupSeconds": 0.3416309356689453,
+    "AvailableKiBBefore": 1166152,
+    "AvailableKiBAfter": 1163512,
+    "MaxRTTMillis": [
+      0.073,
+      0.055,
+      0.08
+    ]
+  },
+  {
+    "HostCPUMillis": 18353,
+    "PeakRSSKiB": 609888,
+    "Engine": "mininet",
+    "Endpoints": 50,
+    "Split": false,
+    "SetupSeconds": 0.3965339660644531,
+    "AvailableKiBBefore": 1124904,
+    "AvailableKiBAfter": 1172024,
+    "MaxRTTMillis": [
+      0.094,
+      0.068,
+      0.07
+    ]
+  },
+  {
+    "HostCPUMillis": 19282,
+    "PeakRSSKiB": 573296,
+    "Engine": "mininet",
+    "Endpoints": 50,
+    "Split": false,
+    "SetupSeconds": 0.4923861026763916,
+    "AvailableKiBBefore": 1164244,
+    "AvailableKiBAfter": 1176104,
+    "MaxRTTMillis": [
+      0.143,
+      0.107,
+      0.143
+    ]
+  },
+  {
+    "HostCPUMillis": 16581,
+    "PeakRSSKiB": 576800,
+    "Engine": "mininet",
+    "Endpoints": 50,
+    "Split": false,
+    "SetupSeconds": 0.3802051544189453,
+    "AvailableKiBBefore": 1159544,
+    "AvailableKiBAfter": 1178832,
+    "MaxRTTMillis": [
+      0.055,
+      0.063,
+      0.186
+    ]
+  },
+  {
+    "HostCPUMillis": 51995,
+    "PeakRSSKiB": 1587868,
+    "Engine": "containerlab",
+    "Endpoints": 100,
+    "Split": false,
+    "SetupSeconds": 16.75073504447937,
+    "AvailableKiBBefore": 1162292,
+    "AvailableKiBAfter": 549984,
+    "MaxRTTMillis": [
+      0.14,
+      0.071,
+      0.062
+    ]
+  },
+  {
+    "HostCPUMillis": 51732,
+    "PeakRSSKiB": 1593652,
+    "Engine": "containerlab",
+    "Endpoints": 100,
+    "Split": false,
+    "SetupSeconds": 17.053146839141846,
+    "AvailableKiBBefore": 1158056,
+    "AvailableKiBAfter": 536476,
+    "MaxRTTMillis": [
+      0.102,
+      0.104,
+      0.107
+    ]
+  },
+  {
+    "HostCPUMillis": 52829,
+    "PeakRSSKiB": 1583408,
+    "Engine": "containerlab",
+    "Endpoints": 100,
+    "Split": false,
+    "SetupSeconds": 17.133888959884644,
+    "AvailableKiBBefore": 1168960,
+    "AvailableKiBAfter": 554804,
+    "MaxRTTMillis": [
+      0.076,
+      0.172,
+      0.112
+    ]
+  },
+  {
+    "HostCPUMillis": 17840,
+    "PeakRSSKiB": 601248,
+    "Engine": "core",
+    "Endpoints": 100,
+    "Split": false,
+    "SetupSeconds": 0.6388659477233887,
+    "AvailableKiBBefore": 1181024,
+    "AvailableKiBAfter": 1129360,
+    "MaxRTTMillis": [
+      0.088,
+      0.062,
+      0.072
+    ]
+  },
+  {
+    "HostCPUMillis": 17166,
+    "PeakRSSKiB": 610320,
+    "Engine": "core",
+    "Endpoints": 100,
+    "Split": false,
+    "SetupSeconds": 0.7153029441833496,
+    "AvailableKiBBefore": 1169460,
+    "AvailableKiBAfter": 1129368,
+    "MaxRTTMillis": [
+      0.057,
+      0.084,
+      0.263
+    ]
+  },
+  {
+    "HostCPUMillis": 17495,
+    "PeakRSSKiB": 610272,
+    "Engine": "core",
+    "Endpoints": 100,
+    "Split": false,
+    "SetupSeconds": 0.7456498146057129,
+    "AvailableKiBBefore": 1169260,
+    "AvailableKiBAfter": 1129124,
+    "MaxRTTMillis": [
+      0.081,
+      0.087,
+      0.071
+    ]
+  },
+  {
+    "HostCPUMillis": 17868,
+    "PeakRSSKiB": 580800,
+    "Engine": "mininet",
+    "Endpoints": 100,
+    "Split": false,
+    "SetupSeconds": 0.6052441596984863,
+    "AvailableKiBBefore": 1187352,
+    "AvailableKiBAfter": 1161160,
+    "MaxRTTMillis": [
+      0.102,
+      0.082,
+      0.056
+    ]
+  },
+  {
+    "HostCPUMillis": 16793,
+    "PeakRSSKiB": 618528,
+    "Engine": "mininet",
+    "Endpoints": 100,
+    "Split": false,
+    "SetupSeconds": 0.7189850807189941,
+    "AvailableKiBBefore": 1094336,
+    "AvailableKiBAfter": 1155864,
+    "MaxRTTMillis": [
+      0.06,
+      0.055,
+      0.256
+    ]
+  },
+  {
+    "HostCPUMillis": 17770,
+    "PeakRSSKiB": 579332,
+    "Engine": "mininet",
+    "Endpoints": 100,
+    "Split": false,
+    "SetupSeconds": 0.7263219356536865,
+    "AvailableKiBBefore": 1182768,
+    "AvailableKiBAfter": 1163548,
+    "MaxRTTMillis": [
+      0.245,
+      0.067,
+      0.395
+    ]
+  },
+  {
+    "HostCPUMillis": 74074,
+    "PeakRSSKiB": 1623200,
+    "Engine": "containerlab",
+    "Endpoints": 150,
+    "Split": false,
+    "SetupSeconds": 24.478229999542236,
+    "AvailableKiBBefore": 1165300,
+    "AvailableKiBAfter": 235664,
+    "MaxRTTMillis": [
+      0.114,
+      0.077,
+      0.423
+    ]
+  },
+  {
+    "HostCPUMillis": 71849,
+    "PeakRSSKiB": 1624484,
+    "Engine": "containerlab",
+    "Endpoints": 150,
+    "Split": false,
+    "SetupSeconds": 25.691524028778076,
+    "AvailableKiBBefore": 1162896,
+    "AvailableKiBAfter": 254940,
+    "MaxRTTMillis": [
+      0.075,
+      0.089,
+      0.075
+    ]
+  },
+  {
+    "HostCPUMillis": 74917,
+    "PeakRSSKiB": 1622228,
+    "Engine": "containerlab",
+    "Endpoints": 150,
+    "Split": false,
+    "SetupSeconds": 27.649362087249756,
+    "AvailableKiBBefore": 1177856,
+    "AvailableKiBAfter": 246516,
+    "MaxRTTMillis": [
+      0.101,
+      0.099,
+      0.094
+    ]
+  },
+  {
+    "HostCPUMillis": 20557,
+    "PeakRSSKiB": 643204,
+    "Engine": "core",
+    "Endpoints": 150,
+    "Split": false,
+    "SetupSeconds": 1.3700671195983887,
+    "AvailableKiBBefore": 1168552,
+    "AvailableKiBAfter": 1089204,
+    "MaxRTTMillis": [
+      0.06,
+      0.272,
+      0.093
+    ]
+  },
+  {
+    "HostCPUMillis": 20674,
+    "PeakRSSKiB": 638472,
+    "Engine": "core",
+    "Endpoints": 150,
+    "Split": false,
+    "SetupSeconds": 1.2503540515899658,
+    "AvailableKiBBefore": 1162636,
+    "AvailableKiBAfter": 1086848,
+    "MaxRTTMillis": [
+      0.082,
+      0.087,
+      0.141
+    ]
+  },
+  {
+    "HostCPUMillis": 21329,
+    "PeakRSSKiB": 679772,
+    "Engine": "core",
+    "Endpoints": 150,
+    "Split": false,
+    "SetupSeconds": 1.1164450645446777,
+    "AvailableKiBBefore": 1132368,
+    "AvailableKiBAfter": 1083324,
+    "MaxRTTMillis": [
+      0.113,
+      0.075,
+      0.101
+    ]
+  },
+  {
+    "HostCPUMillis": 23987,
+    "PeakRSSKiB": 606948,
+    "Engine": "mininet",
+    "Endpoints": 150,
+    "Split": false,
+    "SetupSeconds": 1.063586950302124,
+    "AvailableKiBBefore": 1167612,
+    "AvailableKiBAfter": 1147272,
+    "MaxRTTMillis": [
+      0.154,
+      0.07,
+      0.058
+    ]
+  },
+  {
+    "HostCPUMillis": 18600,
+    "PeakRSSKiB": 616020,
+    "Engine": "mininet",
+    "Endpoints": 150,
+    "Split": false,
+    "SetupSeconds": 1.127269983291626,
+    "AvailableKiBBefore": 1139568,
+    "AvailableKiBAfter": 1145104,
+    "MaxRTTMillis": [
+      0.065,
+      0.074,
+      0.098
+    ]
+  },
+  {
+    "HostCPUMillis": 19140,
+    "PeakRSSKiB": 585244,
+    "Engine": "mininet",
+    "Endpoints": 150,
+    "Split": false,
+    "SetupSeconds": 0.9239490032196045,
+    "AvailableKiBBefore": 1159840,
+    "AvailableKiBAfter": 1150736,
+    "MaxRTTMillis": [
+      0.098,
+      0.079,
+      0.055
+    ]
+  }
+]

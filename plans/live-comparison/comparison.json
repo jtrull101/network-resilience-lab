@@ -1,0 +1,548 @@
+[
+  {
+    "HostCPUMillis": 28812,
+    "PeakRSSKiB": 1232320,
+    "Circuits": [
+      {
+        "Path": "wan1",
+        "ForwardMbps": 1011.680561,
+        "ReverseMbps": 1011.696606,
+        "IncomingLabel": 101,
+        "OutgoingLabel": 201,
+        "Delivered": 3
+      },
+      {
+        "Path": "wan2",
+        "ForwardMbps": 100.77969,
+        "ReverseMbps": 100.786352,
+        "IncomingLabel": 102,
+        "OutgoingLabel": 202,
+        "Delivered": 3
+      }
+    ],
+    "Protocol": "bgp",
+    "Transitions": [
+      {
+        "Path": "wan2",
+        "RouteMicros": 65614,
+        "ReplyMicros": 83787,
+        "LongestGapMicros": 83795,
+        "MissingSequences": 3
+      },
+      {
+        "Path": "wan1",
+        "RouteMicros": 1228418,
+        "ReplyMicros": 1239008,
+        "LongestGapMicros": 21911,
+        "MissingSequences": 0
+      }
+    ],
+    "Engine": "containerlab",
+    "Endpoints": 2,
+    "Split": false,
+    "SetupSeconds": 6.3609490394592285,
+    "AvailableKiBBefore": 1173068,
+    "AvailableKiBAfter": 1061604,
+    "MaxRTTMillis": [
+      0.109,
+      0.115,
+      0.532
+    ]
+  },
+  {
+    "Telemetry": {
+      "Frames": 450,
+      "Late": 150,
+      "BeforeLate": 0,
+      "FinalLate": 0,
+      "PeakPending": 59,
+      "PendingAtRestore": 58,
+      "BackupRouteMS": 15.609678,
+      "PrimaryRouteMS": 68.747637,
+      "DrainMS": 222.519768,
+      "P50MS": 0.582092,
+      "P95MS": 994.35907,
+      "MaxControlDelayMS": 2.945685
+    },
+    "HostCPUMillis": 29516,
+    "PeakRSSKiB": 1230636,
+    "Circuits": [
+      {
+        "Path": "wan1",
+        "ForwardMbps": 1011.573126,
+        "ReverseMbps": 1011.718238,
+        "IncomingLabel": 101,
+        "OutgoingLabel": 201,
+        "Delivered": 3
+      },
+      {
+        "Path": "wan2",
+        "ForwardMbps": 100.779422,
+        "ReverseMbps": 100.765013,
+        "IncomingLabel": 102,
+        "OutgoingLabel": 202,
+        "Delivered": 3
+      }
+    ],
+    "Protocol": "ospf",
+    "Transitions": [
+      {
+        "Path": "wan2",
+        "RouteMicros": 18223,
+        "ReplyMicros": 19994,
+        "LongestGapMicros": 19996,
+        "MissingSequences": 0
+      },
+      {
+        "Path": "wan1",
+        "RouteMicros": 1018625,
+        "ReplyMicros": 1029514,
+        "LongestGapMicros": 22712,
+        "MissingSequences": 0
+      }
+    ],
+    "Engine": "containerlab",
+    "Endpoints": 2,
+    "Split": false,
+    "SetupSeconds": 6.386641025543213,
+    "AvailableKiBBefore": 1156928,
+    "AvailableKiBAfter": 1080832,
+    "MaxRTTMillis": [
+      0.768,
+      0.431,
+      0.149
+    ]
+  },
+  {
+    "HostCPUMillis": 24948,
+    "PeakRSSKiB": 1168436,
+    "Engine": "containerlab",
+    "Endpoints": 10,
+    "Split": false,
+    "SetupSeconds": 8.342221021652222,
+    "AvailableKiBBefore": 1167260,
+    "AvailableKiBAfter": 1022708,
+    "MaxRTTMillis": [
+      0.097,
+      0.106,
+      0.111
+    ]
+  },
+  {
+    "HostCPUMillis": 52023,
+    "PeakRSSKiB": 1589748,
+    "Engine": "containerlab",
+    "Endpoints": 100,
+    "Split": false,
+    "SetupSeconds": 17.642665147781372,
+    "AvailableKiBBefore": 1165800,
+    "AvailableKiBAfter": 547156,
+    "MaxRTTMillis": [
+      0.086,
+      0.149,
+      0.112
+    ]
+  },
+  {
+    "HostCPUMillis": 20442,
+    "PeakRSSKiB": 682696,
+    "Circuits": [
+      {
+        "Path": "wan1",
+        "ForwardMbps": 973.653532,
+        "ReverseMbps": 973.662979,
+        "IncomingLabel": 101,
+        "OutgoingLabel": 201,
+        "Delivered": 3
+      },
+      {
+        "Path": "wan2",
+        "ForwardMbps": 97.010469,
+        "ReverseMbps": 97.012732,
+        "IncomingLabel": 102,
+        "OutgoingLabel": 202,
+        "Delivered": 3
+      }
+    ],
+    "Protocol": "bgp",
+    "Transitions": [
+      {
+        "Path": "wan2",
+        "RouteMicros": 65018,
+        "ReplyMicros": 83834,
+        "LongestGapMicros": 83839,
+        "MissingSequences": 3
+      },
+      {
+        "Path": "wan1",
+        "RouteMicros": 1228785,
+        "ReplyMicros": 1239645,
+        "LongestGapMicros": 21789,
+        "MissingSequences": 0
+      }
+    ],
+    "Engine": "core",
+    "Endpoints": 2,
+    "Split": false,
+    "SetupSeconds": 0.0699009895324707,
+    "AvailableKiBBefore": 1161568,
+    "AvailableKiBAfter": 1165624,
+    "MaxRTTMillis": [
+      0.31,
+      0.088,
+      0.083
+    ]
+  },
+  {
+    "Telemetry": {
+      "Frames": 450,
+      "Late": 151,
+      "BeforeLate": 0,
+      "FinalLate": 0,
+      "PeakPending": 62,
+      "PendingAtRestore": 61,
+      "BackupRouteMS": 15.703064,
+      "PrimaryRouteMS": 68.903619,
+      "DrainMS": 247.549414,
+      "P50MS": 0.306165,
+      "P95MS": 1063.203948,
+      "MaxControlDelayMS": 1.462026
+    },
+    "HostCPUMillis": 19837,
+    "PeakRSSKiB": 701180,
+    "Circuits": [
+      {
+        "Path": "wan1",
+        "ForwardMbps": 973.590131,
+        "ReverseMbps": 973.674761,
+        "IncomingLabel": 101,
+        "OutgoingLabel": 201,
+        "Delivered": 3
+      },
+      {
+        "Path": "wan2",
+        "ForwardMbps": 97.016746,
+        "ReverseMbps": 97.01428,
+        "IncomingLabel": 102,
+        "OutgoingLabel": 202,
+        "Delivered": 3
+      }
+    ],
+    "Protocol": "ospf",
+    "Transitions": [
+      {
+        "Path": "wan2",
+        "RouteMicros": 14114,
+        "ReplyMicros": 20541,
+        "LongestGapMicros": 20545,
+        "MissingSequences": 0
+      },
+      {
+        "Path": "wan1",
+        "RouteMicros": 1016929,
+        "ReplyMicros": 1029527,
+        "LongestGapMicros": 21879,
+        "MissingSequences": 0
+      }
+    ],
+    "Engine": "core",
+    "Endpoints": 2,
+    "Split": false,
+    "SetupSeconds": 0.05912303924560547,
+    "AvailableKiBBefore": 1131612,
+    "AvailableKiBAfter": 1134132,
+    "MaxRTTMillis": [
+      0.125,
+      0.085,
+      0.121
+    ]
+  },
+  {
+    "HostCPUMillis": 15463,
+    "PeakRSSKiB": 576568,
+    "Engine": "core",
+    "Endpoints": 10,
+    "Split": false,
+    "SetupSeconds": 0.1181027889251709,
+    "AvailableKiBBefore": 1168688,
+    "AvailableKiBAfter": 1173960,
+    "MaxRTTMillis": [
+      0.069,
+      0.072,
+      0.063
+    ]
+  },
+  {
+    "HostCPUMillis": 20505,
+    "PeakRSSKiB": 607856,
+    "Engine": "core",
+    "Endpoints": 100,
+    "Split": false,
+    "SetupSeconds": 1.0711109638214111,
+    "AvailableKiBBefore": 1178384,
+    "AvailableKiBAfter": 1129308,
+    "MaxRTTMillis": [
+      0.084,
+      0.081,
+      0.277
+    ]
+  },
+  {
+    "HostCPUMillis": 21063,
+    "PeakRSSKiB": 685088,
+    "Circuits": [
+      {
+        "Path": "wan1",
+        "ForwardMbps": 971.157922,
+        "ReverseMbps": 968.343071,
+        "IncomingLabel": 101,
+        "OutgoingLabel": 201,
+        "Delivered": 3
+      },
+      {
+        "Path": "wan2",
+        "ForwardMbps": 97.010198,
+        "ReverseMbps": 97.0032,
+        "IncomingLabel": 102,
+        "OutgoingLabel": 202,
+        "Delivered": 3
+      }
+    ],
+    "Protocol": "bgp",
+    "Transitions": [
+      {
+        "Path": "wan2",
+        "RouteMicros": 64612,
+        "ReplyMicros": 84184,
+        "LongestGapMicros": 63520,
+        "MissingSequences": 2
+      },
+      {
+        "Path": "wan1",
+        "RouteMicros": 1228001,
+        "ReplyMicros": 1246855,
+        "LongestGapMicros": 25098,
+        "MissingSequences": 0
+      }
+    ],
+    "Engine": "mininet",
+    "Endpoints": 2,
+    "Split": false,
+    "SetupSeconds": 0.04857015609741211,
+    "AvailableKiBBefore": 1175180,
+    "AvailableKiBAfter": 1173708,
+    "MaxRTTMillis": [
+      0.84,
+      2.695,
+      0.228
+    ]
+  },
+  {
+    "Telemetry": {
+      "Frames": 450,
+      "Late": 203,
+      "BeforeLate": 0,
+      "FinalLate": 0,
+      "PeakPending": 82,
+      "PendingAtRestore": 61,
+      "BackupRouteMS": 16.668474,
+      "PrimaryRouteMS": 1016.588124,
+      "DrainMS": 1102.127755,
+      "P50MS": 0.426129,
+      "P95MS": 1446.192197,
+      "MaxControlDelayMS": 1.241424
+    },
+    "HostCPUMillis": 20523,
+    "PeakRSSKiB": 683092,
+    "Circuits": [
+      {
+        "Path": "wan1",
+        "ForwardMbps": 973.661422,
+        "ReverseMbps": 973.628199,
+        "IncomingLabel": 101,
+        "OutgoingLabel": 201,
+        "Delivered": 3
+      },
+      {
+        "Path": "wan2",
+        "ForwardMbps": 97.003959,
+        "ReverseMbps": 97.004399,
+        "IncomingLabel": 102,
+        "OutgoingLabel": 202,
+        "Delivered": 3
+      }
+    ],
+    "Protocol": "ospf",
+    "Transitions": [
+      {
+        "Path": "wan2",
+        "RouteMicros": 14916,
+        "ReplyMicros": 20186,
+        "LongestGapMicros": 20195,
+        "MissingSequences": 0
+      },
+      {
+        "Path": "wan1",
+        "RouteMicros": 1018184,
+        "ReplyMicros": 1028223,
+        "LongestGapMicros": 21244,
+        "MissingSequences": 0
+      }
+    ],
+    "Engine": "mininet",
+    "Endpoints": 2,
+    "Split": false,
+    "SetupSeconds": 0.05127286911010742,
+    "AvailableKiBBefore": 1171668,
+    "AvailableKiBAfter": 1170648,
+    "MaxRTTMillis": [
+      0.998,
+      0.124,
+      0.112
+    ]
+  },
+  {
+    "HostCPUMillis": 16468,
+    "PeakRSSKiB": 581572,
+    "Engine": "mininet",
+    "Endpoints": 10,
+    "Split": false,
+    "SetupSeconds": 0.14561915397644043,
+    "AvailableKiBBefore": 1161120,
+    "AvailableKiBAfter": 1160120,
+    "MaxRTTMillis": [
+      0.083,
+      0.132,
+      0.637
+    ]
+  },
+  {
+    "HostCPUMillis": 21657,
+    "PeakRSSKiB": 586464,
+    "Engine": "mininet",
+    "Endpoints": 100,
+    "Split": false,
+    "SetupSeconds": 0.8386509418487549,
+    "AvailableKiBBefore": 1167100,
+    "AvailableKiBAfter": 1164012,
+    "MaxRTTMillis": [
+      0.102,
+      0.131,
+      0.112
+    ]
+  },
+  {
+    "HostCPUMillis": 19636,
+    "PeakRSSKiB": 689068,
+    "Circuits": [
+      {
+        "Path": "wan1",
+        "ForwardMbps": 973.661987,
+        "ReverseMbps": 973.661625,
+        "IncomingLabel": 101,
+        "OutgoingLabel": 201,
+        "Delivered": 3
+      },
+      {
+        "Path": "wan2",
+        "ForwardMbps": 97.00412,
+        "ReverseMbps": 97.011759,
+        "IncomingLabel": 102,
+        "OutgoingLabel": 202,
+        "Delivered": 3
+      }
+    ],
+    "Protocol": "bgp",
+    "Transitions": [
+      {
+        "Path": "wan2",
+        "RouteMicros": 65114,
+        "ReplyMicros": 79232,
+        "LongestGapMicros": 79234,
+        "MissingSequences": 3
+      },
+      {
+        "Path": "wan1",
+        "RouteMicros": 1226499,
+        "ReplyMicros": 1239453,
+        "LongestGapMicros": 22177,
+        "MissingSequences": 0
+      }
+    ],
+    "Engine": "reference",
+    "Endpoints": 2,
+    "Split": false,
+    "SetupSeconds": 0.04416990280151367,
+    "AvailableKiBBefore": 1181168,
+    "AvailableKiBAfter": 1179220,
+    "MaxRTTMillis": [
+      0.162,
+      0.096,
+      0.162
+    ]
+  },
+  {
+    "Telemetry": {
+      "Frames": 450,
+      "Late": 202,
+      "BeforeLate": 0,
+      "FinalLate": 0,
+      "PeakPending": 82,
+      "PendingAtRestore": 61,
+      "BackupRouteMS": 15.085275,
+      "PrimaryRouteMS": 1016.955123,
+      "DrainMS": 1096.202211,
+      "P50MS": 0.54933,
+      "P95MS": 1445.0102,
+      "MaxControlDelayMS": 1.998353
+    },
+    "HostCPUMillis": 21596,
+    "PeakRSSKiB": 682968,
+    "Circuits": [
+      {
+        "Path": "wan1",
+        "ForwardMbps": 973.579677,
+        "ReverseMbps": 973.623458,
+        "IncomingLabel": 101,
+        "OutgoingLabel": 201,
+        "Delivered": 3
+      },
+      {
+        "Path": "wan2",
+        "ForwardMbps": 97.005516,
+        "ReverseMbps": 97.011392,
+        "IncomingLabel": 102,
+        "OutgoingLabel": 202,
+        "Delivered": 3
+      }
+    ],
+    "Protocol": "ospf",
+    "Transitions": [
+      {
+        "Path": "wan2",
+        "RouteMicros": 14124,
+        "ReplyMicros": 63916,
+        "LongestGapMicros": 63922,
+        "MissingSequences": 2
+      },
+      {
+        "Path": "wan1",
+        "RouteMicros": 1017135,
+        "ReplyMicros": 1030203,
+        "LongestGapMicros": 22073,
+        "MissingSequences": 0
+      }
+    ],
+    "Engine": "reference",
+    "Endpoints": 2,
+    "Split": false,
+    "SetupSeconds": 0.0404047966003418,
+    "AvailableKiBBefore": 1175052,
+    "AvailableKiBAfter": 1173792,
+    "MaxRTTMillis": [
+      0.145,
+      0.126,
+      0.124
+    ]
+  }
+]

@@ -1,29 +1,47 @@
-# Will the factory keep running when its WAN fails?
+# Will the plant keep running on its backup link?
 
-**Recommendation.** Build a real-time Linux lab with Containerlab for routing and service images, lightweight namespaces for repeated endpoints, and a Go controller that owns placement and pass criteria. Start with one production incident the customer understands. Approve a broader rollout only after reproducing it.
+Jonathan Trull · Product design proposal
 
-## Define the outcome before building the replica
+Treat a network change like a software change. Commit the topology, rebuild the affected services in an isolated lab and replay the same incident against both revisions. Start with one known outage and require a measurable improvement before rollout.
 
-When a factory loses its primary WAN, local control must continue. Telemetry must resume over an approved path within the customer's recovery budget. Management access must remain restricted throughout failover and restoration. An independent check must confirm that the fault happened. A missed check leaves the result unknown.
+## Choose where fidelity matters
 
-## Keep shared dependencies intact
+Capture nodes, links, rates and shared dependencies in Git. Trace the paths each service needs. Test which link losses disconnect it or reduce capacity. Keep missing dependencies visible.
 
-Take a versioned model from the discovery team. Preserve each known link, policy and failure domain, including uncertainty. If two plants share a broker, instantiate it once. Creating a healthy copy at each site would hide a correlated outage.
+Compile the affected graph into Linux namespaces, virtual links and real traffic. Use lightweight endpoints for repeated devices and Containerlab when a service needs a distinct image. Keep each simulated control loop local.
 
-Partition by site and dependency. Keep control loops together. Run real software on the paths under test and model distant systems at their boundaries. Compare those boundaries with customer observations. Expand the active region where results disagree. Report unsupported behavior and missing evidence alongside verified and failed requirements.
+Use measured handoff behavior for an opaque provider WAN. Expand to an explicit MPLS path only when topology, routing policy and label bindings support it. If a required fact is missing, mark the internal check unknown.
 
-## Choose the execution layer by workload
+## Make each failure reproducible
 
-| Option | Role | Trade-off |
-|---|---|---|
-| Containerlab | Reproducible routing and service images | Image startup and memory limit density. |
-| Mininet | Large populations of simple endpoints | Namespaces share a kernel and require a separate service model. |
-| CORE | Alternative when richer emulation is needed | Adopt if its distributed controls justify maintaining another integration. |
+Pin the fault and service budget independently of the proposed fix. Run both revisions in fresh CI guests with no route to the customer. Confirm the fault, traffic delivery, management denial and restoration. Block changes with missing evidence. Retain input hashes and measurements for review.
 
-Start with open implementations. Require separate evidence for proprietary behavior. Avoid mandatory per-device fees.
+Report pass, fail or unknown alongside the evidence. Mark real software as emulated, a behavioral model as simulated, and unsupported inputs as assumed. Reserve verified for behavior matched to independent customer observations.
 
-## Make each audit reproducible
+## Can a one-line change restore service?
 
-Run isolated, disposable workers from immutable inputs. Keep lab traffic off customer networks. Run focused regressions in CI and schedule larger trials on dedicated workers. Preserve versions, placement, fault timing, packet observations and application outcomes for replay.
+Two Git commits describe the same four-node factory. Both send 160 Mbps of synthetic telemetry to a broker while a primary link fails for three seconds. Only the standby rate changes, from 100 to 500 Mbps. The acceptance limit is 100 ms at the 95th percentile.
 
-Target a million modeled assets. Size active capacity by the largest trial that still agrees with a trusted reference. Reject material behavioral differences before comparing cost or speed. The first pilot should replay the known failure, verify the correction and turn it into a regression test.
+Baseline P95 was 1040.24 ms. Candidate P95 was 0.68 ms. Late readings fell from 148 to 0 of 450. An unchanged 100 Mbps candidate failed the negative control.
+
+All readings arrived in order in both runs. A delivery check alone would have approved the undersized backup. The lab uses static route changes and a simulated controller. Customer equipment timing remains unverified.
+
+## Where to spend the worker budget
+
+| Backend | 10 | 50 | 100 | 150 | CPU (s) | RSS (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Mininet | 0.11 | 0.40 | 0.72 | 1.06 | 19.1 | 602 |
+| CORE | 0.13 | 0.34 | 0.72 | 1.25 | 20.7 | 664 |
+| Containerlab | 7.68 | 12.78 | 17.05 | 25.69 | 74.1 | 1586 |
+
+Columns 10–150 show median setup seconds by endpoint count across three boots, excluding boot time. CPU is median process time and RSS the largest peak for a whole VM at 150 endpoints. These separate static tests measure provisioning cost.
+
+Choose Mininet for its low setup cost at 150 endpoints. Keep CORE as an alternative if its services simplify a customer topology. Reserve Containerlab for image isolation. The trials use mnexec, vnoded and Linux containers with a common forwarding stack. They cannot establish vendor equivalence.
+
+## What earns a larger pilot?
+
+The synthetic graph held one million assets and 1,749,993 links. That exercise counted edges. Real-time capacity across workers remains unknown. Partition by failure domain, preserve shared dependencies and measure clock skew before trusting a distributed run.
+
+Replay a recorded outage and its fix against held-out route and service traces. Require the same affected sites, policy outcomes and recovery within agreed tolerances. If they diverge, correct the model before expanding.
+
+[Replay evidence](../topology-replay/plan.md) · [Engine trials](../live-comparison/plan.md)

@@ -1,0 +1,11 @@
+{
+ "nodes":["collector","edge","relay","branch","west","sensor"],
+ "links":[
+  {"id":"local","from":"sensor","to":"edge","mbps":1000},
+  {"id":"fiber","from":"branch","to":"edge","mbps":1000},
+  {"id":"direct","from":"branch","to":"collector","mbps":1000},
+  {"id":"westbound","from":"edge","to":"west","mbps":500},
+  {"id":"radio","from":"west","to":"relay","mbps":100},
+  {"id":"transit","from":"collector","to":"relay","mbps":500}
+ ]
+}

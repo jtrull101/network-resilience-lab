@@ -2,6 +2,7 @@ package reference
 
 import (
 	"fmt"
+	"os"
 	"strings"
 	"testing"
 )
@@ -71,6 +72,37 @@ func TestAdmission(t *testing.T) {
 			_, err := admission(tc.log)
 			if (err == nil) != tc.valid {
 				t.Fatal(err)
+			}
+		})
+	}
+}
+
+// TestUbuntuSnapshot keeps the guest libraries and kernel modules on the same dated archive.
+func TestUbuntuSnapshot(t *testing.T) {
+	t.Parallel()
+	manifest, err := os.ReadFile("routing.packages")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const snapshot = "https://snapshot.ubuntu.com/ubuntu/20261017T000000Z/pool/"
+	for _, file := range []string{"libcares2.deb", "libjson-c5.deb", "libpcre2-posix3.deb", "modules.deb"} {
+		t.Run(file, func(t *testing.T) {
+			t.Parallel()
+			matches := 0
+			for line := range strings.Lines(string(manifest)) {
+				fields := strings.Fields(line)
+				if len(fields) != 3 {
+					t.Fatalf("bad manifest row %q", line)
+				}
+				if fields[2] == file {
+					matches++
+					if !strings.HasPrefix(fields[1], snapshot) {
+						t.Errorf("outside pinned Ubuntu snapshot: %s", fields[1])
+					}
+				}
+			}
+			if matches != 1 {
+				t.Fatalf("expected one source, got %d", matches)
 			}
 		})
 	}
