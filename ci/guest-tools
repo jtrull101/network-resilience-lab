@@ -1,9 +1,9 @@
 #!/bin/bash
-# Install only inside the single-use workstation CI VM. The lab guests have no uplink.
+# Install only inside the single-use CI VM (workstation or NUC). The lab guests have no uplink.
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && $(systemd-detect-virt --vm) == kvm ]]
 if [[ ! -c /dev/kvm ]]; then
-    echo '::error::Nested KVM is unavailable in the workstation VM. Check CPU passthrough and the host nesting setting.'
+    echo '::error::Nested KVM is unavailable in the CI VM. Check CPU passthrough and the host nesting setting.'
     exit 1
 fi
 # Resolve the entire tool set from the same immutable signed Ubuntu snapshot as the runner.
